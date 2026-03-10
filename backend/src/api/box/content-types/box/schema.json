@@ -1,0 +1,101 @@
+{
+  "kind": "collectionType",
+  "collectionName": "boxes",
+  "info": {
+    "singularName": "box",
+    "pluralName": "boxes",
+    "displayName": "Box"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "story": {
+      "type": "blocks"
+    },
+    "storyFull": {
+      "type": "blocks"
+    },
+    "price": {
+      "type": "decimal",
+      "required": true
+    },
+    "originalPrice": {
+      "type": "decimal"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "icon": {
+      "type": "string"
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": [
+        "ready",
+        "routines",
+        "custom",
+        "Required"
+      ]
+    },
+    "items": {
+      "type": "json",
+      "required": true
+    },
+    "inStock": {
+      "type": "boolean",
+      "default": true
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "rating": {
+      "type": "decimal",
+      "min": 0,
+      "max": 5
+    },
+    "reviews": {
+      "type": "integer",
+      "default": 0
+    },
+    "timeNeeded": {
+      "type": "string"
+    },
+    "occasions": {
+      "type": "json"
+    },
+    "benefits": {
+      "type": "json"
+    },
+    "ingredients": {
+      "type": "json"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "json"
+    },
+    "brand": {
+      "type": "string",
+      "default": "\"LILIES\""
+    }
+  }
+}
