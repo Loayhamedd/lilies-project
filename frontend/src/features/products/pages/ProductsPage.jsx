@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaSearch } from 'react-icons/fa';
+import { FaSearch, FaShoppingCart } from 'react-icons/fa';
 import { useProducts } from '../../../core/context/ProductContext';
-import { getCategories } from '../data/categories'; // ✅ استيراد دالة الفئات
+import { useCategories } from '../../../core/context/CategoryContext';
+import { useCart } from '../../../core/context/CartContext';
+import { useAuth } from '../../../core/context/AuthContext';
+import { toast } from 'react-toastify';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -34,17 +37,18 @@ const sliderImages = [
 
 const ProductsPage = () => {
   const location = useLocation();
-  const { products, getProductsByCategory, searchProducts } = useProducts();
+  const { products, loading: productsLoading, error: productsError } = useProducts();
+  const { categories, loading: categoriesLoading } = useCategories();
+  const { addToCart } = useCart();
+  const { isLoggedIn } = useAuth();
   
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filteredProducts, setFilteredProducts] = useState(products);
-  const [categories, setCategories] = useState([]); // ✅ حالة للفئات
-
-  // تحميل الفئات من localStorage
-  useEffect(() => {
-    setCategories(getCategories());
-  }, []);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [displayedProducts, setDisplayedProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [addingToCart, setAddingToCart] = useState({}); // تتبع حالة الإضافة لكل منتج
+  const productsPerPage = 9;
 
   // التمرير إلى أعلى الصفحة
   useEffect(() => {
@@ -62,49 +66,120 @@ const ProductsPage = () => {
 
   // تحديث المنتجات عند تغيير الفئة أو البحث
   useEffect(() => {
-    let result = products;
+    if (!products || products.length === 0) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    let result = [...products];
     
     // تطبيق فلتر الفئة
     if (selectedCategory !== 'all') {
-      result = result.filter(p => p.category === selectedCategory);
+      result = result.filter(p => 
+        p.categoryId?.toString() === selectedCategory ||
+        p.category?.toLowerCase() === selectedCategory.toLowerCase()
+      );
     }
     
     // تطبيق البحث
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       result = result.filter(p => 
-        p.name.toLowerCase().includes(query) ||
-        p.brand.toLowerCase().includes(query)
+        p.name?.toLowerCase().includes(query) ||
+        p.brand?.toLowerCase().includes(query) ||
+        p.description?.toLowerCase().includes(query)
       );
     }
     
     setFilteredProducts(result);
+    setCurrentPage(1);
   }, [selectedCategory, searchQuery, products]);
 
-  // حساب أعداد المنتجات حسب الفئة
-  const makeupCount = products.filter(p => p.category === 'makeup').length;
-  const skincareCount = products.filter(p => p.category === 'skincare').length;
-  const toolsCount = products.filter(p => p.category === 'tools').length;
-  const equipmentCount = products.filter(p => p.category === 'equipment').length;
-  const totalCount = products.length;
+  // تحديث المنتجات المعروضة حسب الصفحة
+  useEffect(() => {
+    const start = (currentPage - 1) * productsPerPage;
+    const end = start + productsPerPage;
+    setDisplayedProducts(filteredProducts.slice(start, end));
+  }, [filteredProducts, currentPage]);
 
-  // أقسام المنتجات - ✅ استخدام الفئات من localStorage مع الاحتفاظ بالثوابت
+  // دالة إضافة المنتج إلى السلة
+  const handleAddToCart = (product, e) => {
+    e.preventDefault(); // منع التنقل إلى صفحة التفاصيل
+    e.stopPropagation(); // منع انتشار الحدث
+    
+    if (!isLoggedIn) {
+      toast.warning('يجب تسجيل الدخول أولاً لإضافة المنتجات إلى السلة');
+      return;
+    }
+
+    if (!product.inStock) {
+      toast.error('المنتج غير متوفر');
+      return;
+    }
+
+    // تفعيل حالة التحميل لهذا المنتج
+    setAddingToCart(prev => ({ ...prev, [product.id]: true }));
+
+    // إضافة إلى السلة (بكمية 1)
+    addToCart(product, 1);
+
+    // إظهار رسالة نجاح
+    toast.success(`تمت إضافة ${product.name} إلى السلة`);
+
+    // إعادة حالة التحميل بعد ثانية
+    setTimeout(() => {
+      setAddingToCart(prev => ({ ...prev, [product.id]: false }));
+    }, 1000);
+  };
+
+  // قائمة الفئات
   const categorySections = [
-    { id: 'all', name: 'الكل', icon: '✨', count: totalCount },
-    { id: 'makeup', name: 'ميك اب', icon: '💄', count: makeupCount },
-    { id: 'skincare', name: 'Skincare', icon: '🧴', count: skincareCount },
-    { id: 'tools', name: 'أدوات', icon: '🪞', count: toolsCount },
-    { id: 'equipment', name: 'معدات تجميل', icon: '⚡', count: equipmentCount },
-    // ✅ إضافة الفئات المخصصة من localStorage
-    ...categories.filter(cat => 
-      !['makeup', 'skincare', 'tools', 'equipment'].includes(cat.name.toLowerCase())
-    ).map(cat => ({
-      id: cat.name.toLowerCase(),
+    { id: 'all', name: 'الكل', icon: '✨', count: products?.length || 0 },
+    ...(categories || []).map(cat => ({
+      id: cat.id.toString(),
       name: cat.arabicName || cat.name,
       icon: '📁',
-      count: products.filter(p => p.category === cat.name.toLowerCase()).length
+      count: products?.filter(p => p.categoryId === cat.id).length || 0
     }))
   ];
+
+  // تحميل المزيد
+  const loadMore = () => {
+    if (currentPage * productsPerPage < filteredProducts.length) {
+      setCurrentPage(prev => prev + 1);
+    }
+  };
+
+  // عرض حالة التحميل
+  if (productsLoading || categoriesLoading) {
+    return (
+      <div className="min-h-screen bg-white pt-20 pb-16 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#f78b9b] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-500">جاري تحميل المنتجات...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // عرض حالة الخطأ
+  if (productsError) {
+    return (
+      <div className="min-h-screen bg-white pt-20 pb-16 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-5xl mb-4">😢</div>
+          <h2 className="text-2xl font-medium text-gray-800 mb-2">حدث خطأ</h2>
+          <p className="text-gray-500 mb-4">{productsError}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-6 py-2 bg-[#f78b9b] text-white rounded-lg hover:bg-[#ff9eb0] transition-colors"
+          >
+            إعادة المحاولة
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white pt-20 pb-16">
@@ -159,7 +234,7 @@ const ProductsPage = () => {
         {/* تخطيط من عمودين */}
         <div className="flex flex-col lg:flex-row gap-8">
           
-          {/* الأقسام - ✅ تستخدم الفئات المحدثة */}
+          {/* الأقسام */}
           <div className="lg:w-64">
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sticky top-20">
               <h3 className="text-base font-medium text-gray-800 mb-3 pb-2 border-b border-gray-100">
@@ -201,59 +276,104 @@ const ProductsPage = () => {
 
           {/* شبكة المنتجات */}
           <div className="flex-1">
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => (
-                  <Link 
-                    to={`/product/${product.id}`} 
-                    key={product.id}
-                    className="block bg-white shadow-sm rounded-xl overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 hover:-translate-y-1"
-                  >
-                    <div className="relative h-56 overflow-hidden bg-gray-50">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                      
-                      {product.oldPrice && (
-                        <div className="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                          خصم {Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="p-3">
-                      <span className="text-[10px] text-[#f78b9b] uppercase tracking-wider">
-                        {product.brand}
-                      </span>
-                      <h3 className="text-sm font-medium text-gray-800 mt-1 mb-2 line-clamp-2">
-                        {product.name}
-                      </h3>
-                      
-                      <div className="flex items-center gap-1 mb-2">
-                        <div className="flex items-center gap-0.5 text-sm">
-                          <span className="text-yellow-400">★★★★★</span>
-                        </div>
-                        <span className="text-xs text-gray-400">({product.reviews || 0})</span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-bold text-gray-900">
-                            ${product.price}
-                          </span>
+            {displayedProducts.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {displayedProducts.map((product) => (
+                    <div 
+                      key={product.id}
+                      className="group relative bg-white shadow-sm rounded-xl overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
+                    >
+                      {/* رابط لصفحة التفاصيل (باقي الكارد) */}
+                      <Link to={`/product/${product.id}`}>
+                        <div className="relative h-56 overflow-hidden bg-gray-50">
+                          <img
+                            src={product.image || 'https://via.placeholder.com/300'}
+                            alt={product.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            onError={(e) => {
+                              e.target.src = 'https://via.placeholder.com/300';
+                            }}
+                          />
+                          
                           {product.oldPrice && (
-                            <span className="text-xs text-gray-400 line-through">
-                              ${product.oldPrice}
-                            </span>
+                            <div className="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                              خصم {Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                            </div>
                           )}
                         </div>
-                      </div>
+                        
+                        <div className="p-3">
+                          <span className="text-[10px] text-[#f78b9b] uppercase tracking-wider">
+                            {product.brand}
+                          </span>
+                          <h3 className="text-sm font-medium text-gray-800 mt-1 mb-2 line-clamp-2">
+                            {product.name}
+                          </h3>
+                          
+                          <div className="flex items-center gap-1 mb-2">
+                            <div className="flex items-center gap-0.5 text-sm">
+                              {[1,2,3,4,5].map(star => (
+                                <span key={star} className={star <= Math.round(product.rating || 0) ? 'text-yellow-400' : 'text-gray-300'}>
+                                  ★
+                                </span>
+                              ))}
+                            </div>
+                            <span className="text-xs text-gray-400">({product.reviews || 0})</span>
+                          </div>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-base font-bold text-gray-900">
+                                ${product.price}
+                              </span>
+                              {product.oldPrice && (
+                                <span className="text-xs text-gray-400 line-through">
+                                  ${product.oldPrice}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+
+                      {/* زر الإضافة للسلة - منفصل */}
+                      <button
+                        onClick={(e) => handleAddToCart(product, e)}
+                        disabled={addingToCart[product.id] || !product.inStock || !isLoggedIn}
+                        className={`absolute bottom-3 left-3 w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-md hover:shadow-lg ${
+                          !isLoggedIn
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : !product.inStock
+                              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                              : addingToCart[product.id]
+                                ? 'bg-green-500 text-white scale-110'
+                                : 'bg-[#f78b9b] text-white hover:bg-[#ff9eb0] hover:scale-110'
+                        }`}
+                        title={!isLoggedIn ? 'يجب تسجيل الدخول' : !product.inStock ? 'غير متوفر' : 'أضف للسلة'}
+                      >
+                        {addingToCart[product.id] ? (
+                          <span className="text-lg">✓</span>
+                        ) : (
+                          <FaShoppingCart size={16} />
+                        )}
+                      </button>
                     </div>
-                  </Link>
-                ))}
-              </div>
+                  ))}
+                </div>
+
+                {/* زر تحميل المزيد */}
+                {currentPage * productsPerPage < filteredProducts.length && (
+                  <div className="text-center mt-10">
+                    <button 
+                      onClick={loadMore}
+                      className="px-6 py-2 bg-[#f78b9b] text-white rounded-lg text-sm font-medium hover:bg-[#ff9eb0] transition-all hover:shadow-md"
+                    >
+                      تحميل المزيد
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-12">
                 <div className="text-4xl mb-3">🔍</div>
@@ -263,15 +383,6 @@ const ProductsPage = () => {
             )}
           </div>
         </div>
-
-        {/* زر تحميل المزيد */}
-        {filteredProducts.length > 0 && (
-          <div className="text-center mt-10">
-            <button className="px-6 py-2 bg-[#f78b9b] text-white rounded-lg text-sm font-medium hover:bg-[#ff9eb0] transition-all hover:shadow-md">
-              تحميل المزيد
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

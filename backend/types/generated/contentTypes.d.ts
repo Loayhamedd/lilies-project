@@ -518,44 +518,86 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiCouponCoupon extends Struct.CollectionTypeSchema {
-  collectionName: 'coupons';
+export interface ApiCustomBoxCustomBox extends Struct.CollectionTypeSchema {
+  collectionName: 'custom_boxes';
   info: {
-    displayName: 'Coupon';
-    pluralName: 'coupons';
-    singularName: 'coupon';
+    displayName: 'custom-box';
+    pluralName: 'custom-boxes';
+    singularName: 'custom-box';
   };
   options: {
     draftAndPublish: true;
   };
   attributes: {
-    code: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.Unique;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    discount: Schema.Attribute.Decimal & Schema.Attribute.Required;
-    expiryDate: Schema.Attribute.Date & Schema.Attribute.Required;
-    is_active: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    designStatus: Schema.Attribute.Enumeration<['saved', 'ordered']> &
+      Schema.Attribute.Required;
+    items: Schema.Attribute.JSON & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::coupon.coupon'
+      'api::custom-box.custom-box'
     > &
       Schema.Attribute.Private;
-    maxUses: Schema.Attribute.Integer &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<100>;
-    minOrder: Schema.Attribute.Decimal & Schema.Attribute.DefaultTo<0>;
-    orders: Schema.Attribute.Relation<'oneToMany', 'api::order.order'>;
+    message: Schema.Attribute.Blocks;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    occasion: Schema.Attribute.Enumeration<
+      [
+        'birthday',
+        'anniversary',
+        'graduation',
+        ' wedding',
+        ' mother',
+        ' friendship',
+        ' selflove',
+        ' other',
+      ]
+    >;
+    order: Schema.Attribute.Relation<'oneToOne', 'api::order.order'>;
+    packaging: Schema.Attribute.Enumeration<['standard', 'premium', 'deluxe']>;
     publishedAt: Schema.Attribute.DateTime;
-    type: Schema.Attribute.Enumeration<['percentage', 'fixed']> &
-      Schema.Attribute.Required;
+    ribbonColor: Schema.Attribute.String;
+    total: Schema.Attribute.Decimal & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    usedCount: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    users_permissions_user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
+export interface ApiMessageMessage extends Struct.CollectionTypeSchema {
+  collectionName: 'messages';
+  info: {
+    displayName: 'Message';
+    pluralName: 'messages';
+    singularName: 'message';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    date: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::message.message'
+    > &
+      Schema.Attribute.Private;
+    message: Schema.Attribute.Text & Schema.Attribute.Required;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    phone: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -570,10 +612,13 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    coupon: Schema.Attribute.Relation<'oneToOne', 'api::coupon.coupon'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    custom_box: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::custom-box.custom-box'
+    >;
     items: Schema.Attribute.JSON & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::order.order'> &
@@ -657,7 +702,6 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
         },
         number
       >;
-    review: Schema.Attribute.Relation<'oneToOne', 'api::review.review'>;
     reviews: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     sku: Schema.Attribute.String;
     tags: Schema.Attribute.JSON;
@@ -670,7 +714,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
 export interface ApiReviewReview extends Struct.CollectionTypeSchema {
   collectionName: 'reviews';
   info: {
-    displayName: 'Review';
+    displayName: 'review';
     pluralName: 'reviews';
     singularName: 'review';
   };
@@ -678,20 +722,37 @@ export interface ApiReviewReview extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    comment: Schema.Attribute.Text & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    likes: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::review.review'
     > &
       Schema.Attribute.Private;
-    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'>;
+    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'> &
+      Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
+    rating: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 5;
+          min: 1;
+        },
+        number
+      >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
+    verified: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
   };
 }
 
@@ -1208,7 +1269,8 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::box.box': ApiBoxBox;
       'api::category.category': ApiCategoryCategory;
-      'api::coupon.coupon': ApiCouponCoupon;
+      'api::custom-box.custom-box': ApiCustomBoxCustomBox;
+      'api::message.message': ApiMessageMessage;
       'api::order.order': ApiOrderOrder;
       'api::product.product': ApiProductProduct;
       'api::review.review': ApiReviewReview;

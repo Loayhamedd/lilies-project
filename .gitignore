@@ -1,0 +1,76 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# testing
+coverage/
+
+# production
+build/
+dist/
+.tmp/
+*.db
+*.sqlite
+*.sqlite3
+
+# misc
+.DS_Store
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.production
+.env.*.local
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-*
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# backups
+*.backup
+*.bak
+database/backups/
+database/*.db
+
+# strapi specific
+.backend/.cache
+.backend/build
+.backend/config/sync/
+.backend/data/
+.backend/.tmp
+.backend/public/uploads/
+!.backend/public/uploads/.gitkeep
+
+# frontend specific
+frontend/dist
+frontend/.cache
+
+# archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# environment files
+.env
+.env.production
+.env.development

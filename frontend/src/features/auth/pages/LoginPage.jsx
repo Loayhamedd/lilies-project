@@ -3,15 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash, FaArrowRight, FaHome } from 'react-icons/fa';
 import LilyIcon from '../../../core/components/ui/LilyIcon';
 import { useAuth } from '../../../core/context/AuthContext';
-import { useAdminAuth } from '../../../core/context/AdminAuthContext';
+import { login as apiLogin, register as apiRegister, logout as apiLogout } from '../../../core/api/auth';
 import loginImage1 from '../../../assets/auth/login1.jpg';
 import loginImage2 from '../../../assets/auth/login2.jpg';
 import loginImage3 from '../../../assets/auth/login3.jpg';
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
-  const { adminLogin, isAdminLoggedIn } = useAdminAuth();
+  const { login: contextLogin } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -25,13 +24,6 @@ const LoginPage = () => {
     loginImage3 || 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.1.0&auto=format&fit=crop&w=1080&q=80',
   ];
 
-  // إذا كان الأدمن مسجل الدخول بالفعل، توجه إلى لوحة التحكم
-  useEffect(() => {
-    if (isAdminLoggedIn) {
-      navigate('/admin');
-    }
-  }, [isAdminLoggedIn, navigate]);
-
   // تغيير الصورة كل 5 ثواني
   useEffect(() => {
     const interval = setInterval(() => {
@@ -42,14 +34,13 @@ const LoginPage = () => {
 
   // بيانات نماذج
   const [loginData, setLoginData] = useState({
-    email: '',
+    identifier: '',
     password: '',
     rememberMe: false
   });
 
   const [registerData, setRegisterData] = useState({
-    firstName: '',
-    lastName: '',
+    username: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -73,63 +64,114 @@ const LoginPage = () => {
     });
   };
 
-  // دالة تسجيل الدخول الذكية
-  const handleLoginSubmit = (e) => {
+  // دالة تسجيل الدخول - نسخة محسنة
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!loginData.identifier || !loginData.password) {
+      alert('الرجاء إدخال البريد الإلكتروني وكلمة المرور');
+      return;
+    }
+
     setIsLoading(true);
     
-    setTimeout(() => {
-      // التحقق إذا كان المستخدم هو الأدمن
-      if (loginData.email === 'admin@lilies.com' && loginData.password === 'admin123') {
-        // تسجيل دخول كأدمن
-        adminLogin(loginData.email, loginData.password);
-        setIsLoading(false);
-        navigate('/admin');
+    try {
+      // قبل تسجيل الدخول، نتأكد من مسح أي بيانات سابقة
+      localStorage.removeItem('cart');
+      
+      const result = await apiLogin(loginData.identifier, loginData.password);
+      
+      if (result.success) {
+        contextLogin(result.user);
+        
+        // التحقق إذا كان المستخدم أدمن
+        const isAdmin = result.user.role?.name === 'Admin' || 
+                       result.user.role === 'admin' ||
+                       result.user.email === 'admin@lilies.com';
+        
+        if (isAdmin) {
+          navigate('/admin');
+        } else {
+          navigate('/account');
+        }
       } else {
-        // تسجيل دخول كعميل عادي
-        const userData = {
-          name: 'مستخدم LILIES',
-          email: loginData.email,
-          phone: '+966 50 000 0000',
-          joinDate: 'مارس 2025'
-        };
-        login(userData);
-        setIsLoading(false);
-        navigate('/account');
+        alert(result.error || 'فشل تسجيل الدخول');
       }
-    }, 1500);
+    } catch (error) {
+      alert('حدث خطأ في الاتصال بالخادم');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // نموذج إنشاء حساب (للعملاء فقط)
-  const handleRegisterSubmit = (e) => {
+  // نموذج إنشاء حساب - نسخة محسنة
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    
+    // التحقق من تطابق كلمة المرور
     if (registerData.password !== registerData.confirmPassword) {
       alert('كلمة المرور غير متطابقة');
+      return;
+    }
+
+    // التحقق من الموافقة على الشروط
+    if (!registerData.agreeTerms) {
+      alert('يجب الموافقة على الشروط والأحكام');
       return;
     }
     
     setIsLoading(true);
     
-    setTimeout(() => {
-      const userData = {
-        name: `${registerData.firstName} ${registerData.lastName}`,
-        email: registerData.email,
-        phone: '+966 50 000 0000',
-        joinDate: 'مارس 2025'
-      };
-      login(userData);
+    try {
+      console.log('📝 محاولة التسجيل:', {
+        username: registerData.username,
+        email: registerData.email
+      });
+      
+      // مسح أي بيانات سابقة قبل التسجيل
+      localStorage.removeItem('cart');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      
+      const result = await apiRegister(
+        registerData.username,
+        registerData.email,
+        registerData.password
+      );
+      
+      console.log('📥 نتيجة التسجيل:', result);
+      
+      if (result.success) {
+        // تسجيل الدخول تلقائياً بعد التسجيل الناجح
+        contextLogin(result.user);
+        
+        // رسالة نجاح
+        alert('✅ تم إنشاء الحساب بنجاح! مرحباً بك في LILIES');
+        
+        // التوجيه إلى صفحة الحساب
+        navigate('/account');
+      } else {
+        // تحسين رسائل الخطأ
+        if (result.error && result.error.includes('already taken')) {
+          alert('❌ البريد الإلكتروني أو اسم المستخدم مستخدم بالفعل');
+        } else if (result.error && result.error.includes('password')) {
+          alert('❌ كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+        } else {
+          alert(result.error || '❌ فشل إنشاء الحساب');
+        }
+      }
+    } catch (error) {
+      console.error('❌ خطأ في التسجيل:', error);
+      alert('حدث خطأ في الاتصال بالخادم');
+    } finally {
       setIsLoading(false);
-      navigate('/account');
-    }, 1500);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f78b9b]/10 to-[#FFDAB9]/10 flex items-center justify-center py-0.9 px-4 sm:px-6 lg:px-8 relative">
+    <div className="min-h-screen bg-gradient-to-br from-[#f78b9b]/10 to-[#FFDAB9]/10 flex items-center justify-center py-0.9 px-8 sm:px-6 lg:px-8 relative">
       {/* زر العودة للصفحة الرئيسية */}
-
-
-      <div className="w-full max-w-5xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative">
-              <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
         <Link
           to="/"
           className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-xl text-sm text-gray-700 hover:text-[#f78b9b] shadow-lg hover:shadow-xl transition-all group border border-gray-100"
@@ -139,6 +181,9 @@ const LoginPage = () => {
           <FaArrowRight size={14} className="group-hover:-translate-x-1 transition-transform mr-1" />
         </Link>
       </div>
+
+      <div className="w-full max-w-5xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative">
+        
         {/* القسم الأيسر - الصور المتحركة */}
         <div className="w-full md:w-1/2 relative bg-gradient-to-br from-[#f78b9b] to-[#FFDAB9] min-h-[350px] md:min-h-[550px] overflow-hidden">
           
@@ -222,13 +267,13 @@ const LoginPage = () => {
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div className="relative">
                   <input
-                    type="email"
-                    name="email"
-                    value={loginData.email}
+                    type="text"
+                    name="identifier"
+                    value={loginData.identifier}
                     onChange={handleLoginChange}
                     required
                     className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#f78b9b] focus:border-transparent transition-all"
-                    placeholder="البريد الإلكتروني"
+                    placeholder="البريد الإلكتروني أو اسم المستخدم"
                   />
                   <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M2.00333 5.884L10 9.882L17.9967 5.884C17.9357 4.833 17.0657 4 16 4H4C2.93433 4 2.06433 4.833 2.00333 5.884ZM18 8.118L10 12.118L2 8.118V14C2 15.103 2.897 16 4 16H16C17.103 16 18 15.103 18 14V8.118Z"/>
@@ -290,35 +335,19 @@ const LoginPage = () => {
                     'تسجيل الدخول'
                   )}
                 </button>
-
-                {/* تلميح صغير للمستخدم */}
-                <p className="text-xs text-center text-gray-400 mt-2">
-                  للأدمن: admin@lilies.com | للعملاء: أي بريد آخر
-                </p>
               </form>
             ) : (
-              // نموذج إنشاء حساب (للعملاء فقط)
+              // نموذج إنشاء حساب
               <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                <div className="flex flex-col md:flex-row gap-3">
-                  <input
-                    type="text"
-                    name="firstName"
-                    value={registerData.firstName}
-                    onChange={handleRegisterChange}
-                    required
-                    className="w-full md:w-1/2 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#f78b9b] focus:border-transparent transition-all"
-                    placeholder="الاسم الأول"
-                  />
-                  <input
-                    type="text"
-                    name="lastName"
-                    value={registerData.lastName}
-                    onChange={handleRegisterChange}
-                    required
-                    className="w-full md:w-1/2 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#f78b9b] focus:border-transparent transition-all"
-                    placeholder="الاسم الأخير"
-                  />
-                </div>
+                <input
+                  type="text"
+                  name="username"
+                  value={registerData.username}
+                  onChange={handleRegisterChange}
+                  required
+                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#f78b9b] focus:border-transparent transition-all"
+                  placeholder="اسم المستخدم"
+                />
 
                 <div className="relative">
                   <input
@@ -390,7 +419,7 @@ const LoginPage = () => {
                   />
                   <span className="text-xs text-gray-600">
                     أوافق على{' '}
-                    <Link to="/terms" className="text-[#f78b9b] hover:underline font-medium">الشروط</Link>
+                    <Link to="/terms" className="text-[#f78b9b] hover:underline font-medium">الشروط والأحكام</Link>
                   </span>
                 </label>
 
@@ -410,35 +439,6 @@ const LoginPage = () => {
                 </button>
               </form>
             )}
-
-            {/* الفاصل */}
-            <div className="relative my-5">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="px-3 bg-white text-gray-400">أو</span>
-              </div>
-            </div>
-
-            {/* أزرار التسجيل الاجتماعي */}
-            <div className="flex gap-2">
-              <button className="flex-1 flex items-center justify-center gap-2 bg-gray-50 text-gray-700 rounded-xl py-2 text-xs hover:bg-gray-100 transition-colors border border-gray-200">
-                <svg className="w-4 h-4" viewBox="0 0 20 20">
-                  <path d="M18.171 10.1837C18.171 9.55334 18.1162 8.94805 18.0144 8.36768H10V11.7947H14.5821C14.3795 12.895 13.7604 13.8384 12.8293 14.4697V16.7308H15.6002C17.2065 15.2704 18.171 13.0132 18.171 10.1837Z" fill="#4285F4"/>
-                  <path d="M9.99997 18.5C12.3997 18.5 14.4166 17.694 15.6002 16.7308L12.8293 14.4697C12.1813 14.9044 11.3333 15.1653 9.99997 15.1653C7.6883 15.1653 5.7423 13.6414 5.03914 11.5771H2.18408V13.8994C3.3601 16.2214 5.78547 18.5 9.99997 18.5Z" fill="#34A853"/>
-                  <path d="M5.03915 11.5771C4.67065 10.5041 4.67065 9.336 5.03915 8.263V5.94067H2.18408C0.971975 8.35133 0.971975 11.4887 2.18408 13.8994L5.03915 11.5771Z" fill="#FBBC04"/>
-                  <path d="M9.99997 4.67467C11.4406 4.65067 12.8303 5.212 13.8575 6.186L15.6567 4.38667C14.3367 3.14533 12.5589 2.416 9.99997 2.416C5.78547 2.416 3.3601 4.69467 2.18408 7.01667L5.03914 9.339C5.7423 7.27467 7.6883 5.75067 9.99997 5.75067V4.67467Z" fill="#EA4335"/>
-                </svg>
-                <span>Google</span>
-              </button>
-              <button className="flex-1 flex items-center justify-center gap-2 bg-gray-50 text-gray-700 rounded-xl py-2 text-xs hover:bg-gray-100 transition-colors border border-gray-200">
-                <svg className="w-4 h-4" viewBox="0 0 20 20">
-                  <path d="M18 10.0611C18 6.16112 14.9 3.00012 10.95 3.00012C6.6 3.00012 3 6.56112 3 11.0611C3 14.6611 5.4 17.6611 8.7 18.6001V13.4001H7V10.6001H8.7V8.40012C8.7 6.70012 9.9 5.50012 11.45 5.50012C12.2 5.50012 13 5.70012 13 5.70012V7.40012H12.1C11.2 7.40012 10.9 8.10012 10.9 8.80012V10.6001H12.9L12.5 13.4001H10.9V18.6001C13.0355 18.0358 14.9022 16.7058 16.1502 14.8698C17.3983 13.0339 17.9417 10.814 17.95 8.60012C17.95 8.50012 18 8.40012 18 10.0611Z" fill="#1877F2"/>
-                </svg>
-                <span>Facebook</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>

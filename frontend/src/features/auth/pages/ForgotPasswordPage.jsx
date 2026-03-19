@@ -11,20 +11,53 @@ const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
+    setError('');
     
-    // محاكاة إرسال البريد الإلكتروني
-    setTimeout(() => {
-      setIsLoading(false);
-      setIsSubmitted(true);
-      toast.success('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني', {
+    try {
+      // 🔥 الاتصال الفعلي مع Strapi API - بدون url
+      const response = await fetch('http://localhost:1337/api/auth/forgot-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: email
+          // ❌ تم إزالة url - لا يحتاجه Strapi
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // تم الإرسال بنجاح
+        setIsSubmitted(true);
+        toast.success('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني', {
+          position: "top-center",
+          autoClose: 3000,
+        });
+      } else {
+        // عرض خطأ من Strapi
+        const errorMessage = data.error?.message || 'حدث خطأ. حاول مرة أخرى';
+        setError(errorMessage);
+        toast.error(errorMessage, {
+          position: "top-center",
+          autoClose: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('❌ خطأ في الاتصال:', error);
+      toast.error('فشل الاتصال بالخادم. تأكد من تشغيل Strapi', {
         position: "top-center",
         autoClose: 3000,
       });
-    }, 1500);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -34,8 +67,6 @@ const ForgotPasswordPage = () => {
       <div className="min-h-screen bg-gradient-to-br from-[#f78b9b]/5 to-[#FFDAB9]/5 pt-24 pb-16 flex items-center justify-center">
         <div className="container mx-auto px-4">
           
-
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -78,6 +109,11 @@ const ForgotPasswordPage = () => {
                       />
                       <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
                     </div>
+                    
+                    {/* عرض الخطأ إن وجد */}
+                    {error && (
+                      <p className="text-red-500 text-xs mt-2">{error}</p>
+                    )}
                   </div>
 
                   <button
@@ -121,6 +157,9 @@ const ForgotPasswordPage = () => {
                   <p className="text-sm text-gray-500 mb-6">
                     تم إرسال رابط إعادة تعيين كلمة المرور إلى <br />
                     <span className="font-medium text-[#f78b9b]">{email}</span>
+                  </p>
+                  <p className="text-xs text-gray-400 mb-4">
+                    الرابط صالح لمدة ساعة واحدة فقط
                   </p>
                   
                   <Link

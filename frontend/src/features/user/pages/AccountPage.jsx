@@ -1,27 +1,55 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { 
-  FaUser, FaShoppingBag, FaHeart, FaMapMarkerAlt, 
-  FaSignOutAlt, FaRegHeart, FaEdit, FaTrash, 
-  FaPlus, FaCheck, FaHome, FaBriefcase,
-  FaMapMarker, FaArrowRight, FaKey, FaEnvelope,
-  FaBell, FaCreditCard,
-  FaStore, FaBox, FaStar,
-  FaRegBell, FaRegEnvelope, FaShoppingCart,
-  FaSpinner, FaCheckCircle, FaMinus, FaPlus as FaPlusIcon
-} from 'react-icons/fa';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import LilyIcon from '../../../core/components/ui/LilyIcon';
-import { useAuth } from '../../../core/context/AuthContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  FaUser,
+  FaShoppingBag,
+  FaTruck,
+  FaHeart,
+  FaMapMarkerAlt,
+  FaSignOutAlt,
+  FaRegHeart,
+  FaEdit,
+  FaTrash,
+  FaPlus,
+  FaCheck,
+  FaHome,
+  FaBriefcase,
+  FaMapMarker,
+  FaArrowRight,
+  FaKey,
+  FaEnvelope,
+  FaBell,
+  FaCreditCard,
+  FaBox,
+  FaStar,
+  FaRegBell,
+  FaRegEnvelope,
+  FaShoppingCart,
+  FaSpinner,
+  FaCheckCircle,
+  FaMinus,
+  FaPlus as FaPlusIcon,
+  FaStore,
+  FaTimes,
+  FaShieldAlt,
+  FaUndo,
+  FaClock,
+} from "react-icons/fa";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import LilyIcon from "../../../core/components/ui/LilyIcon";
+import { useAuth } from "../../../core/context/AuthContext";
+import { getMyOrders, getOrder } from "../../../core/api/orders";
+import { updateUser } from "../../../core/api/auth";
+import { useCart } from "../../../core/context/CartContext";
+import { motion, AnimatePresence } from "framer-motion";
 
-// تعريف animations مباشرة في الملف
+// Animations
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -20 },
-  transition: { duration: 0.3 }
+  transition: { duration: 0.3 },
 };
 
 const staggerContainer = {
@@ -29,17 +57,20 @@ const staggerContainer = {
   animate: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.1,
+    },
+  },
 };
 
-const StatCard = ({ value, label, icon: Icon, color = "primary" }) => (
-  <motion.div 
+// مكون بطاقة الإحصائيات
+const StatCard = ({ value, label, icon: Icon, loading = false }) => (
+  <motion.div
     whileHover={{ y: -2 }}
     className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100/50 p-4 text-center hover:shadow-md transition-all"
   >
-    <div className={`text-2xl font-bold text-${color} mb-1`}>{value}</div>
+    <div className={`text-2xl font-bold text-[#f78b9b] mb-1`}>
+      {loading ? <FaSpinner className="animate-spin mx-auto" /> : value}
+    </div>
     <div className="text-xs text-gray-500 flex items-center justify-center gap-1">
       <Icon className="text-gray-400" size={12} />
       {label}
@@ -47,37 +78,266 @@ const StatCard = ({ value, label, icon: Icon, color = "primary" }) => (
   </motion.div>
 );
 
-const ProfileField = ({ label, value, icon: Icon, isEditing, onChange }) => (
+// مكون حقل الملف الشخصي
+const ProfileField = ({
+  label,
+  value,
+  icon: Icon,
+  isEditing,
+  onChange,
+  name,
+  type = "text",
+}) => (
   <div className="space-y-2">
-    <label className="block text-xs font-medium text-gray-500 flex items-center gap-1">
-      <Icon size={12} className="text-gray-400" />
+    <label className="block text-sm font-medium text-gray-500 flex items-center gap-1">
+      <Icon size={14} className="text-gray-400" />
       {label}
     </label>
     {isEditing ? (
       <input
-        type="text"
-        value={value}
+        type={type}
+        name={name}
+        value={value || ""}
         onChange={onChange}
-        className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#f78b9b] focus:ring-2 focus:ring-[#f78b9b]/20 transition-all"
+        className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#f78b9b] focus:ring-2 focus:ring-[#f78b9b]/20 transition-all text-base"
         placeholder={label}
       />
     ) : (
-      <div className="px-4 py-3 bg-gray-50/50 rounded-xl text-gray-800 font-medium">
-        {value}
+      <div className="px-4 py-3 bg-gray-50/50 rounded-xl text-gray-800 font-medium text-base">
+        {value || "غير محدد"}
       </div>
     )}
   </div>
 );
 
-const OrderCard = ({ order }) => {
+// مكون النافذة المنبثقة لتفاصيل الطلب
+const OrderDetailsModal = ({ order, onClose }) => {
+  if (!order) return null;
+
   const statusColors = {
-    'تم التوصيل': 'bg-green-50 text-green-600 border-green-200',
-    'قيد التوصيل': 'bg-blue-50 text-blue-600 border-blue-200',
-    'قيد المعالجة': 'bg-yellow-50 text-yellow-600 border-yellow-200',
+    delivered: "bg-green-50 text-green-600 border-green-200",
+    shipped: "bg-blue-50 text-blue-600 border-blue-200",
+    processing: "bg-yellow-50 text-yellow-600 border-yellow-200",
+    pending: "bg-orange-50 text-orange-600 border-orange-200",
+    cancelled: "bg-red-50 text-red-600 border-red-200",
+  };
+
+  const statusNames = {
+    delivered: "تم التوصيل",
+    shipped: "قيد التوصيل",
+    processing: "قيد المعالجة",
+    pending: "قيد الانتظار",
+    cancelled: "ملغي",
   };
 
   return (
-    <motion.div 
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-2xl font-bold text-gray-800">تفاصيل الطلب</h3>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <FaTimes size={24} />
+            </button>
+          </div>
+
+          <div className="bg-gradient-to-r from-[#f78b9b]/10 to-[#FFDAB9]/10 rounded-2xl p-4 mb-4">
+            <p className="text-center text-gray-600">
+              رقم الطلب:{" "}
+              <span className="font-bold text-[#f78b9b]">
+                {order.documentId || order.id}
+              </span>
+            </p>
+            <p className="text-center text-sm text-gray-500 mt-1">
+              {new Date(order.orderDate || order.createdAt).toLocaleDateString(
+                "ar-EG",
+              )}
+            </p>
+          </div>
+
+          {/* المنتجات */}
+          <div className="space-y-4 mb-4">
+            <h4 className="font-medium text-gray-800">المنتجات:</h4>
+            {order.items?.map((item, index) => (
+              <div key={index} className="border-b border-gray-100 pb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    ) : (
+                      <span className="text-3xl">🛍️</span>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-800 text-base">
+                      {item.name}
+                    </p>
+                    <p className="text-sm text-gray-400">
+                      الكمية: {item.quantity}
+                    </p>
+                    {item.type === "custom-box" && (
+                      <span className="inline-block mt-1 text-xs bg-pink-100 text-[#f78b9b] px-2 py-0.5 rounded-full">
+                        🎁 بوكس مخصص
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-bold text-[#f78b9b] text-lg">
+                    ${(item.price * item.quantity).toFixed(2)}
+                  </p>
+                </div>
+
+                {/* عرض تفاصيل البوكس المخصص إذا كان موجوداً */}
+                {item.type === "custom-box" && order.custom_box && (
+                  <div className="mt-2 mr-16 bg-pink-50/50 rounded-lg p-3">
+                    <p className="text-sm font-medium text-[#f78b9b] mb-2 flex items-center gap-1">
+                      <span>🎁</span> مكونات البوكس المخصص:
+                    </p>
+                    <div className="space-y-1 text-sm">
+                      {order.custom_box.items?.map((boxItem, idx) => (
+                        <div key={idx} className="flex justify-between">
+                          <span>{boxItem.name}</span>
+                          <span className="text-gray-600">
+                            × {boxItem.quantity}
+                          </span>
+                        </div>
+                      ))}
+                      {order.custom_box.message && (
+                        <p className="mt-2 text-gray-600 border-t border-pink-100 pt-2 text-sm">
+                          💬 رسالة: {order.custom_box.message}
+                        </p>
+                      )}
+                      {order.custom_box.occasion && (
+                        <p className="text-gray-600 text-sm">
+                          🎂 المناسبة: {order.custom_box.occasion}
+                        </p>
+                      )}
+                      {order.custom_box.ribbonColor && (
+                        <p className="text-gray-600 text-sm">
+                          🎀 لون الشريط: {order.custom_box.ribbonColor}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* ملخص الأسعار */}
+          <div className="bg-gray-50 rounded-xl p-4 space-y-2 mb-4">
+            <div className="flex items-center justify-between text-base">
+              <span className="text-gray-500">مجموع المنتجات:</span>
+              <span className="font-medium">
+                $
+                {order.items
+                  ?.reduce((sum, item) => sum + item.price * item.quantity, 0)
+                  .toFixed(2) || 0}
+              </span>
+            </div>
+
+            <div className="border-t border-gray-200 pt-2 mt-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-gray-800 text-base">
+                  الإجمالي النهائي:
+                </span>
+                <span className="text-xl font-bold text-[#f78b9b]">
+                  ${order.total?.toFixed(2) || 0}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* بيانات الشحن */}
+          <div className="bg-blue-50 rounded-xl p-4 mb-4">
+            <h4 className="font-medium text-gray-800 mb-2 flex items-center gap-2">
+              <FaTruck className="text-blue-500" />
+              بيانات الشحن
+            </h4>
+            <p className="text-sm text-gray-600">
+              {order.shippingAddress?.fullName || "غير محدد"}
+            </p>
+            <p className="text-sm text-gray-600">
+              {order.shippingAddress?.phone || "غير محدد"}
+            </p>
+            <p className="text-sm text-gray-600">
+              {order.shippingAddress?.address || "غير محدد"}
+            </p>
+            <p className="text-sm text-gray-600">
+              {order.shippingAddress?.city || "غير محدد"}
+            </p>
+            {order.shippingAddress?.notes && (
+              <p className="text-sm text-gray-500 mt-2">
+                ملاحظات: {order.shippingAddress.notes}
+              </p>
+            )}
+          </div>
+
+          {/* حالة الطلب */}
+          <div className="flex items-center justify-between">
+            <span
+              className={`px-4 py-2 rounded-full text-sm font-medium border ${statusColors[order.orderStatus] || "bg-gray-50 text-gray-600 border-gray-200"}`}
+            >
+              {statusNames[order.orderStatus] ||
+                order.orderStatus ||
+                "قيد الانتظار"}
+            </span>
+            <span className="text-sm text-gray-500">الدفع: عند الاستلام</span>
+          </div>
+
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={onClose}
+              className="px-8 py-3 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white rounded-xl font-medium hover:shadow-lg transition-all"
+            >
+              إغلاق
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// مكون بطاقة الطلب
+const OrderCard = ({ order, onViewDetails }) => {
+  const statusColors = {
+    delivered: "bg-green-50 text-green-600 border-green-200",
+    shipped: "bg-blue-50 text-blue-600 border-blue-200",
+    processing: "bg-yellow-50 text-yellow-600 border-yellow-200",
+    pending: "bg-orange-50 text-orange-600 border-orange-200",
+    cancelled: "bg-red-50 text-red-600 border-red-200",
+  };
+
+  const statusNames = {
+    delivered: "تم التوصيل",
+    shipped: "قيد التوصيل",
+    processing: "قيد المعالجة",
+    pending: "قيد الانتظار",
+    cancelled: "ملغي",
+  };
+
+  const handleClick = () => {
+    onViewDetails(order.documentId || order.id);
+  };
+
+  // التحقق من وجود بوكس مخصص
+  const hasCustomBox =
+    order.custom_box || order.items?.some((item) => item.type === "custom-box");
+
+  return (
+    <motion.div
       whileHover={{ x: -4 }}
       className="group border border-gray-100 rounded-2xl p-5 hover:shadow-lg transition-all hover:border-[#f78b9b]/30 bg-white"
     >
@@ -88,201 +348,54 @@ const OrderCard = ({ order }) => {
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-1">رقم الطلب</p>
-            <p className="font-bold text-gray-800">{order.id}</p>
+            <p className="font-bold text-gray-800">
+              {order.documentId || order.id}
+            </p>
+            {hasCustomBox && (
+              <span className="inline-block mt-1 text-xs bg-pink-50 text-[#f78b9b] px-2 py-0.5 rounded-full">
+                🎁 يحتوي على بوكس مخصص
+              </span>
+            )}
           </div>
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-6">
           <div className="text-center">
             <p className="text-xs text-gray-400 mb-1">التاريخ</p>
-            <p className="text-sm text-gray-600">{order.date}</p>
+            <p className="text-sm text-gray-600">
+              {new Date(order.orderDate || order.createdAt).toLocaleDateString(
+                "ar-EG",
+              )}
+            </p>
           </div>
           <div className="text-center">
             <p className="text-xs text-gray-400 mb-1">عدد المنتجات</p>
-            <p className="text-sm text-gray-600">{order.items}</p>
+            <p className="text-sm text-gray-600">{order.items?.length || 0}</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-gray-400 mb-1">المجموع</p>
-            <p className="font-bold text-[#f78b9b]">${order.total}</p>
+            <p className="text-xs text-gray-400 mb-1">الإجمالي</p>
+            <p className="font-bold text-[#f78b9b]">
+              ${order.total?.toFixed(2) || 0}
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <span className={`px-4 py-1.5 rounded-full text-xs font-medium border ${statusColors[order.status] || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
-            {order.status}
+          <span
+            className={`px-4 py-1.5 rounded-full text-xs font-medium border ${statusColors[order.orderStatus] || "bg-gray-50 text-gray-600 border-gray-200"}`}
+          >
+            {statusNames[order.orderStatus] ||
+              order.orderStatus ||
+              "قيد الانتظار"}
           </span>
-          <Link 
-            to={`/order/${order.id}`}
+          <button
+            onClick={handleClick}
             className="text-sm text-[#f78b9b] hover:text-[#ff9eb0] flex items-center gap-1 font-medium"
           >
             التفاصيل
             <FaArrowRight className="rotate-180" size={12} />
-          </Link>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-const AddressCard = ({ address, onSetDefault, onDelete }) => (
-  <motion.div 
-    whileHover={{ y: -2 }}
-    className={`relative border rounded-2xl p-5 transition-all bg-white ${
-      address.isDefault 
-        ? 'border-[#f78b9b] shadow-md' 
-        : 'border-gray-100 hover:border-[#f78b9b]/30 hover:shadow-md'
-    }`}
-  >
-    {address.isDefault && (
-      <div className="absolute -top-2 -right-2 w-8 h-8 bg-[#f78b9b] rounded-full flex items-center justify-center text-white shadow-lg">
-        <FaCheck size={12} />
-      </div>
-    )}
-    
-    <div className="flex items-start justify-between mb-3">
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-          address.isDefault ? 'bg-[#f78b9b] text-white' : 'bg-gray-100 text-gray-600'
-        }`}>
-          <address.icon size={18} />
-        </div>
-        <div>
-          <h4 className="font-semibold text-gray-800">{address.type}</h4>
-          <p className="text-xs text-gray-400">{address.address}</p>
-        </div>
-      </div>
-      
-      <div className="flex gap-2">
-        <button 
-          onClick={() => onDelete(address.id)}
-          className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-red-500 hover:text-white transition-all"
-        >
-          <FaTrash size={14} />
-        </button>
-      </div>
-    </div>
-    
-    {address.details && (
-      <p className="text-sm text-gray-600 mr-13">{address.details}</p>
-    )}
-    
-    {!address.isDefault && (
-      <button
-        onClick={() => onSetDefault(address.id)}
-        className="mt-3 text-xs text-[#f78b9b] hover:text-[#ff9eb0] font-medium flex items-center gap-1"
-      >
-        <FaCheck size={10} />
-        تعيين كعنوان افتراضي
-      </button>
-    )}
-  </motion.div>
-);
-
-const FavoriteCard = ({ item, onRemove }) => {
-  const [quantity, setQuantity] = useState(1);
-  const [isAdding, setIsAdding] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-
-  const handleAddToCart = () => {
-    setIsAdding(true);
-    
-    // محاكاة إضافة إلى السلة
-    setTimeout(() => {
-      setIsAdding(false);
-      setShowSuccess(true);
-      
-      toast.success(`تمت إضافة ${item.name} إلى السلة`, {
-        position: "top-center",
-        autoClose: 2000,
-        className: 'font-cairo'
-      });
-      
-      setTimeout(() => setShowSuccess(false), 2000);
-    }, 1000);
-  };
-
-  const increaseQuantity = () => setQuantity(prev => prev + 1);
-  const decreaseQuantity = () => setQuantity(prev => prev > 1 ? prev - 1 : 1);
-
-  return (
-    <motion.div 
-      whileHover={{ y: -4 }}
-      className="group border border-gray-100 rounded-2xl overflow-hidden hover:shadow-xl transition-all bg-white"
-    >
-      <div className="relative h-48 overflow-hidden">
-        <img 
-          src={item.image} 
-          alt={item.name} 
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        
-        {/* زر الحذف */}
-        <button 
-          onClick={() => onRemove(item.id)}
-          className="absolute top-3 left-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 hover:bg-red-500 hover:text-white transition-all shadow-lg opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0"
-        >
-          <FaTrash size={14} />
-        </button>
-
-        {/* شارة السعر */}
-        <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-          <span className="font-bold text-[#f78b9b]">${item.price}</span>
-        </div>
-      </div>
-      
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-gray-800 mb-3 line-clamp-1 text-right">{item.name}</h3>
-        
-        {/* منتقي الكمية - بحجم مناسب */}
-        <div className="flex items-center justify-between bg-gray-50 rounded-xl p-1 mb-4">
-          <button
-            onClick={decreaseQuantity}
-            className="w-9 h-9 rounded-lg bg-white shadow-sm flex items-center justify-center text-gray-600 hover:bg-[#f78b9b] hover:text-white transition-all"
-          >
-            <FaMinus size={14} />
-          </button>
-          
-          <span className="font-semibold text-gray-800 min-w-[40px] text-center text-lg">
-            {quantity}
-          </span>
-          
-          <button
-            onClick={increaseQuantity}
-            className="w-9 h-9 rounded-lg bg-white shadow-sm flex items-center justify-center text-gray-600 hover:bg-[#f78b9b] hover:text-white transition-all"
-          >
-            <FaPlusIcon size={14} />
           </button>
         </div>
-
-        <button
-          onClick={handleAddToCart}
-          disabled={isAdding || showSuccess}
-          className={`w-full py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap ${
-            showSuccess
-              ? 'bg-green-500 text-white'
-              : isAdding
-                ? 'bg-gray-400 text-white cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white hover:shadow-lg hover:scale-[1.02]'
-          }`}
-        >
-          {showSuccess ? (
-            <>
-              <FaCheckCircle className="animate-bounce" size={18} />
-              <span>تمت الإضافة</span>
-            </>
-          ) : isAdding ? (
-            <>
-              <FaSpinner className="animate-spin" size={18} />
-              <span>جاري الإضافة</span>
-            </>
-          ) : (
-            <>
-              <FaShoppingCart size={18} />
-              <span>أضف إلى السلة (${(item.price * quantity).toFixed(2)})</span>
-            </>
-          )}
-        </button>
       </div>
     </motion.div>
   );
@@ -290,138 +403,135 @@ const FavoriteCard = ({ item, onRemove }) => {
 
 const AccountPage = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('profile');
+  const location = useLocation();
+  const { user, logout, updateUser: updateUserContext } = useAuth();
+  const { addToCart } = useCart();
+
+  const [activeTab, setActiveTab] = useState("profile");
   const [isEditing, setIsEditing] = useState(false);
-  
-  const [userData, setUserData] = useState({
-    name: user?.name || 'سارة أحمد',
-    email: user?.email || 'sara.ahmed@email.com',
-    phone: user?.phone || '+966 50 123 4567',
-    birthDate: '15 مايو 1995',
-    gender: 'أنثى',
-    memberSince: 'يناير 2024'
+  const [loading, setLoading] = useState({
+    profile: false,
+    orders: false,
   });
 
-  const [orders] = useState([
-    { id: '#LIL-001', date: '15 فبراير 2024', total: 327, status: 'تم التوصيل', items: 3 },
-    { id: '#LIL-002', date: '3 مارس 2024', total: 189, status: 'قيد التوصيل', items: 2 },
-    { id: '#LIL-003', date: '22 مارس 2024', total: 446, status: 'قيد المعالجة', items: 4 },
-  ]);
+  // بيانات المستخدم
+  const [userData, setUserData] = useState({
+    username: user?.username || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    address: user?.address || "",
+  });
 
-  const [addresses, setAddresses] = useState([
-    { 
-      id: 1, 
-      type: 'المنزل', 
-      address: 'الرياض، حي النرجس، شارع الأمير مشعل', 
-      details: 'بناء ٥، شقة ٢٠٢',
-      isDefault: true,
-      icon: FaHome
-    },
-    { 
-      id: 2, 
-      type: 'العمل', 
-      address: 'الرياض، طريق الملك فهد، برج العنود', 
-      details: 'الدور ١٥، مكتب ١٥٠٢',
-      isDefault: false,
-      icon: FaBriefcase
-    },
-  ]);
+  // الطلبات
+  const [orders, setOrders] = useState([]);
 
-  const [favorites, setFavorites] = useState([
-    { id: 1, name: 'ماسك العين بالكرز', price: 149, image: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60' },
-    { id: 2, name: 'سيروم فيتامين C', price: 129, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60' },
-    { id: 3, name: 'مرطب الشفاه المغذي', price: 79, image: 'https://images.unsplash.com/photo-1599733589046-3471b5f9c9e8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60' },
-    { id: 4, name: 'كريم الليل المرطب', price: 199, image: 'https://images.unsplash.com/photo-1617897903246-719242758c84?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60' },
-  ]);
+  // حالة النافذة المنبثقة
+  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [orderDetails, setOrderDetails] = useState(null);
+  const [loadingOrder, setLoadingOrder] = useState(false);
 
-  const [notifications] = useState([
-    { id: 1, title: 'تم توصيل طلبك', message: 'تم توصيل الطلب #LIL-001 بنجاح', time: 'منذ ساعة', read: false },
-    { id: 2, title: 'عرض خاص', message: 'خصم 20% على منتجات العناية', time: 'منذ 3 ساعات', read: true },
-  ]);
+  // قراءة التبويب من الرابط
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tabParam = params.get("tab");
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [location]);
+
+  // تحميل الطلبات
+  useEffect(() => {
+    if (activeTab === "orders") {
+      loadOrders();
+    }
+  }, [activeTab]);
+
+  // دالة تحميل الطلبات
+  const loadOrders = async () => {
+    setLoading((prev) => ({ ...prev, orders: true }));
+
+    // للتأكد من المستخدم الحالي
+    const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+    console.log("👤 المستخدم الحالي في AccountPage (الطلبات):", currentUser);
+    console.log("🆔 معرف المستخدم:", currentUser.id);
+
+    const result = await getMyOrders();
+
+    if (result.success) {
+      console.log("📦 الطلبات بعد الفلترة:", result.data);
+      console.log("🔢 عدد الطلبات:", result.data.length);
+      setOrders(result.data);
+
+      if (result.data.length === 0) {
+        console.log("ℹ️ لا توجد طلبات لهذا المستخدم");
+      }
+    } else {
+      toast.error(result.error || "فشل تحميل الطلبات");
+    }
+    setLoading((prev) => ({ ...prev, orders: false }));
+  };
+
+  const handleViewOrderDetails = async (orderId) => {
+    setLoadingOrder(true);
+
+    try {
+      const result = await getOrder(orderId);
+      if (result.success && result.data) {
+        setOrderDetails(result.data);
+        setShowOrderModal(true);
+      } else {
+        toast.error("عذراً، لم نتمكن من العثور على تفاصيل هذا الطلب");
+      }
+    } catch (error) {
+      toast.error("حدث خطأ أثناء تحميل تفاصيل الطلب");
+    } finally {
+      setLoadingOrder(false);
+    }
+  };
 
   const handleLogout = () => {
-    toast.success('تم تسجيل الخروج بنجاح', {
-      position: "top-center",
-      autoClose: 2000,
-      className: 'font-cairo'
-    });
-    setTimeout(() => {
-      logout();
-      navigate('/');
-    }, 2000);
+    logout();
+    toast.success("تم تسجيل الخروج بنجاح");
+    setTimeout(() => navigate("/"), 1500);
   };
 
-  const handleSaveProfile = () => {
-    setIsEditing(false);
-    toast.success('تم تحديث الملف الشخصي بنجاح', {
-      position: "top-center",
-      autoClose: 3000,
-      className: 'font-cairo'
-    });
+  const handleSaveProfile = async () => {
+    if (!user?.id) return;
+
+    setLoading((prev) => ({ ...prev, profile: true }));
+    const result = await updateUser(user.id, userData);
+
+    if (result.success) {
+      updateUserContext(result.user);
+      setIsEditing(false);
+      toast.success("تم تحديث الملف الشخصي بنجاح");
+    } else {
+      toast.error(result.error || "فشل تحديث البيانات");
+    }
+
+    setLoading((prev) => ({ ...prev, profile: false }));
   };
 
-  const handleAddAddress = () => {
-    const newAddress = {
-      id: addresses.length + 1,
-      type: 'عنوان جديد',
-      address: 'الرياض، المملكة العربية السعودية',
-      details: '',
-      isDefault: false,
-      icon: FaMapMarker
-    };
-    setAddresses([...addresses, newAddress]);
-    toast.success('تم إضافة عنوان جديد', {
-      position: "top-center",
-      autoClose: 3000,
-      className: 'font-cairo'
-    });
-  };
-
-  const handleDeleteAddress = (id) => {
-    setAddresses(addresses.filter(addr => addr.id !== id));
-    toast.success('تم حذف العنوان', {
-      position: "top-center",
-      autoClose: 3000,
-      className: 'font-cairo'
-    });
-  };
-
-  const handleSetDefaultAddress = (id) => {
-    setAddresses(addresses.map(addr => ({
-      ...addr,
-      isDefault: addr.id === id
-    })));
-    toast.success('تم تعيين العنوان الافتراضي', {
-      position: "top-center",
-      autoClose: 3000,
-      className: 'font-cairo'
-    });
-  };
-
-  const handleRemoveFromFavorites = (id) => {
-    setFavorites(favorites.filter(item => item.id !== id));
-    toast.success('تمت الإزالة من المفضلة', {
-      position: "top-center",
-      autoClose: 3000,
-      className: 'font-cairo'
+  const handleChange = (e) => {
+    setUserData({
+      ...userData,
+      [e.target.name]: e.target.value,
     });
   };
 
   return (
     <>
-      <ToastContainer 
+      <ToastContainer
         position="top-center"
         rtl={true}
         theme="colored"
         className="font-cairo"
       />
-      
+
       <div className="min-h-screen bg-gradient-to-br from-[#f78b9b]/5 via-white to-[#FFDAB9]/5 pt-28 pb-16">
         <div className="container mx-auto px-6 lg:px-12">
-          
           {/* رأس الصفحة */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-8"
@@ -431,25 +541,30 @@ const AccountPage = () => {
               <LilyIcon className="relative w-16 h-16 text-[#f78b9b] mx-auto mb-4" />
             </div>
             <h1 className="text-4xl lg:text-5xl font-light text-gray-900 mb-2">
-              حسابي <span className="font-bold bg-gradient-to-l from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent">الشخصي</span>
+              حسابي{" "}
+              <span className="font-bold bg-gradient-to-l from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent  text-4xl">
+                الشخصي
+              </span>
             </h1>
-            
-            <motion.div 
+
+            <motion.div
               variants={staggerContainer}
               initial="initial"
               animate="animate"
-              className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-3xl mx-auto mt-6"
+              className="grid grid-cols-1 sm:grid-cols-1 gap-3 max-w-xs mx-auto mt-6"
             >
-              <StatCard value={orders.length} label="الطلبات" icon={FaShoppingBag} />
-              <StatCard value={favorites.length} label="المفضلة" icon={FaHeart} />
-              <StatCard value={addresses.length} label="العناوين" icon={FaMapMarkerAlt} />
+              <StatCard
+                value={orders.length}
+                label="الطلبات"
+                icon={FaShoppingBag}
+                loading={loading.orders}
+              />
             </motion.div>
           </motion.div>
 
           <div className="flex flex-col lg:flex-row gap-8">
-            
             {/* القائمة الجانبية */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="lg:w-80"
@@ -460,54 +575,53 @@ const AccountPage = () => {
                   <div className="relative w-28 h-28 mx-auto mb-4">
                     <div className="absolute inset-0 bg-gradient-to-br from-[#f78b9b] to-[#FFDAB9] rounded-full blur-md opacity-50" />
                     <div className="relative w-28 h-28 bg-gradient-to-br from-[#f78b9b] to-[#FFDAB9] rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-xl">
-                      {userData.name.charAt(0)}
+                      {userData.username?.charAt(0) || "U"}
                     </div>
-                    <motion.button 
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                      className="absolute bottom-0 right-0 w-9 h-9 bg-white rounded-xl shadow-lg flex items-center justify-center text-[#f78b9b] hover:bg-[#f78b9b] hover:text-white transition-all border-2 border-white"
-                    >
-                      <FaEdit size={14} />
-                    </motion.button>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-800">{userData.name}</h3>
+                  <h3 className="text-xl font-bold text-gray-800">
+                    {userData.username || "مستخدم"}
+                  </h3>
                   <p className="text-sm text-gray-400 flex items-center justify-center gap-1 mt-1">
                     <FaRegEnvelope size={12} />
                     {userData.email}
-                  </p>
-                  <p className="text-xs text-gray-300 mt-2">
-                    عضو منذ {userData.memberSince}
                   </p>
                 </div>
 
                 {/* قائمة التنقل */}
                 <nav className="space-y-2">
                   {[
-                    { id: 'profile', icon: FaUser, label: 'الملف الشخصي' },
-                    { id: 'orders', icon: FaShoppingBag, label: 'طلباتي', count: orders.length },
-                    { id: 'favorites', icon: FaHeart, label: 'المفضلة', count: favorites.length },
-                    { id: 'addresses', icon: FaMapMarkerAlt, label: 'العناوين' },
-                    { id: 'notifications', icon: FaRegBell, label: 'الإشعارات', count: notifications.filter(n => !n.read).length },
+                    { id: "profile", icon: FaUser, label: "الملف الشخصي" },
+                    {
+                      id: "orders",
+                      icon: FaShoppingBag,
+                      label: "طلباتي",
+                      count: orders.length,
+                    },
                   ].map((item) => (
                     <motion.button
                       key={item.id}
                       whileHover={{ x: -4 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={() => setActiveTab(item.id)}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        navigate(`/account?tab=${item.id}`);
+                      }}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-right ${
                         activeTab === item.id
-                          ? 'bg-gradient-to-l from-[#f78b9b] to-[#FFDAB9] text-white shadow-md'
-                          : 'text-gray-600 hover:bg-[#f78b9b]/5 hover:text-[#f78b9b]'
+                          ? "bg-gradient-to-l from-[#f78b9b] to-[#FFDAB9] text-white shadow-md"
+                          : "text-gray-600 hover:bg-[#f78b9b]/5 hover:text-[#f78b9b]"
                       }`}
                     >
                       <item.icon size={16} />
                       <span className="flex-1 text-right">{item.label}</span>
                       {item.count > 0 && (
-                        <span className={`text-xs px-2 py-1 rounded-full ${
-                          activeTab === item.id
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#f78b9b]/10 text-[#f78b9b]'
-                        }`}>
+                        <span
+                          className={`text-xs px-2 py-1 rounded-full ${
+                            activeTab === item.id
+                              ? "bg-white/20 text-white"
+                              : "bg-[#f78b9b]/10 text-[#f78b9b]"
+                          }`}
+                        >
                           {item.count}
                         </span>
                       )}
@@ -515,22 +629,6 @@ const AccountPage = () => {
                   ))}
 
                   <hr className="my-4 border-gray-100" />
-
-                  <Link
-                    to="/forgot-password"
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-gray-600 hover:bg-[#f78b9b]/5 hover:text-[#f78b9b]"
-                  >
-                    <FaKey size={16} />
-                    <span>تغيير كلمة المرور</span>
-                  </Link>
-
-                  <Link
-                    to="/payment-methods"
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-gray-600 hover:bg-[#f78b9b]/5 hover:text-[#f78b9b]"
-                  >
-                    <FaCreditCard size={16} />
-                    <span>طرق الدفع</span>
-                  </Link>
 
                   <motion.button
                     whileHover={{ x: -4 }}
@@ -546,7 +644,7 @@ const AccountPage = () => {
             </motion.div>
 
             {/* المحتوى الرئيسي */}
-            <motion.div 
+            <motion.div
               variants={staggerContainer}
               initial="initial"
               animate="animate"
@@ -554,7 +652,7 @@ const AccountPage = () => {
             >
               <AnimatePresence mode="wait">
                 {/* الملف الشخصي */}
-                {activeTab === 'profile' && (
+                {activeTab === "profile" && (
                   <motion.div
                     key="profile"
                     variants={fadeInUp}
@@ -564,7 +662,9 @@ const AccountPage = () => {
                     className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100/50 p-8"
                   >
                     <div className="flex items-center justify-between mb-8">
-                      <h2 className="text-2xl font-bold text-gray-800">الملف الشخصي</h2>
+                      <h2 className="text-2xl font-bold text-gray-800">
+                        الملف الشخصي
+                      </h2>
                       {!isEditing ? (
                         <motion.button
                           whileHover={{ scale: 1.05 }}
@@ -580,49 +680,62 @@ const AccountPage = () => {
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={handleSaveProfile}
-                          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-green-400 to-green-500 text-white rounded-xl hover:shadow-lg transition-all font-medium"
+                          disabled={loading.profile}
+                          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-green-400 to-green-500 text-white rounded-xl hover:shadow-lg transition-all font-medium disabled:opacity-50"
                         >
-                          <FaCheck size={14} />
-                          حفظ
+                          {loading.profile ? (
+                            <>
+                              <FaSpinner className="animate-spin" size={14} />
+                              <span>جاري الحفظ...</span>
+                            </>
+                          ) : (
+                            <>
+                              <FaCheck size={14} />
+                              <span>حفظ</span>
+                            </>
+                          )}
                         </motion.button>
                       )}
                     </div>
-                    
+
                     <div className="grid md:grid-cols-2 gap-6">
                       <ProfileField
-                        label="الاسم الكامل"
-                        value={userData.name}
+                        label="اسم المستخدم"
+                        value={userData.username}
                         icon={FaUser}
                         isEditing={isEditing}
-                        onChange={(e) => setUserData({...userData, name: e.target.value})}
+                        onChange={handleChange}
+                        name="username"
                       />
                       <ProfileField
                         label="البريد الإلكتروني"
                         value={userData.email}
                         icon={FaEnvelope}
-                        isEditing={isEditing}
-                        onChange={(e) => setUserData({...userData, email: e.target.value})}
+                        isEditing={false}
+                        name="email"
                       />
                       <ProfileField
                         label="رقم الجوال"
                         value={userData.phone}
                         icon={FaMapMarker}
                         isEditing={isEditing}
-                        onChange={(e) => setUserData({...userData, phone: e.target.value})}
+                        onChange={handleChange}
+                        name="phone"
                       />
                       <ProfileField
-                        label="تاريخ الميلاد"
-                        value={userData.birthDate}
-                        icon={FaStar}
+                        label="العنوان"
+                        value={userData.address}
+                        icon={FaHome}
                         isEditing={isEditing}
-                        onChange={(e) => setUserData({...userData, birthDate: e.target.value})}
+                        onChange={handleChange}
+                        name="address"
                       />
                     </div>
                   </motion.div>
                 )}
 
                 {/* الطلبات */}
-                {activeTab === 'orders' && (
+                {activeTab === "orders" && (
                   <motion.div
                     key="orders"
                     variants={fadeInUp}
@@ -631,19 +744,32 @@ const AccountPage = () => {
                     exit="exit"
                     className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100/50 p-8"
                   >
-                    <h2 className="text-2xl font-bold text-gray-800 mb-6">طلباتي</h2>
-                    
-                    {orders.length > 0 ? (
+                    <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                      طلباتي
+                    </h2>
+
+                    {loading.orders ? (
+                      <div className="text-center py-12">
+                        <FaSpinner className="animate-spin text-4xl text-[#f78b9b] mx-auto mb-4" />
+                        <p className="text-gray-500">جاري تحميل الطلبات...</p>
+                      </div>
+                    ) : orders.length > 0 ? (
                       <div className="space-y-4">
                         {orders.map((order) => (
-                          <OrderCard key={order.id} order={order} />
+                          <OrderCard
+                            key={order.id}
+                            order={order}
+                            onViewDetails={handleViewOrderDetails}
+                          />
                         ))}
                       </div>
                     ) : (
                       <div className="text-center py-12">
                         <FaBox className="mx-auto text-gray-300 text-5xl mb-4" />
-                        <p className="text-gray-500 mb-4">لا توجد طلبات سابقة</p>
-                        <Link 
+                        <p className="text-gray-500 mb-4">
+                          لا توجد طلبات سابقة
+                        </p>
+                        <Link
                           to="/products"
                           className="inline-flex items-center gap-2 text-[#f78b9b] hover:text-[#ff9eb0] font-medium"
                         >
@@ -654,143 +780,30 @@ const AccountPage = () => {
                     )}
                   </motion.div>
                 )}
-
-                {/* المفضلة */}
-                {activeTab === 'favorites' && (
-                  <motion.div
-                    key="favorites"
-                    variants={fadeInUp}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100/50 p-8"
-                  >
-                    <h2 className="text-2xl font-bold text-gray-800 mb-6">المنتجات المفضلة</h2>
-                    
-                    {favorites.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {favorites.map((item) => (
-                          <FavoriteCard 
-                            key={item.id} 
-                            item={item} 
-                            onRemove={handleRemoveFromFavorites}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <FaRegHeart className="mx-auto text-gray-300 text-5xl mb-4" />
-                        <p className="text-gray-500 mb-4">لم تقم بإضافة أي منتج إلى المفضلة بعد</p>
-                        <Link 
-                          to="/products"
-                          className="inline-flex items-center gap-2 text-[#f78b9b] hover:text-[#ff9eb0] font-medium"
-                        >
-                          <FaStore size={14} />
-                          تصفح المنتجات
-                        </Link>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* العناوين */}
-                {activeTab === 'addresses' && (
-                  <motion.div
-                    key="addresses"
-                    variants={fadeInUp}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100/50 p-8"
-                  >
-                    <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-2xl font-bold text-gray-800">العناوين المحفوظة</h2>
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={handleAddAddress}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white rounded-xl hover:shadow-lg transition-all font-medium"
-                      >
-                        <FaPlus size={14} />
-                        إضافة عنوان
-                      </motion.button>
-                    </div>
-                    
-                    {addresses.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {addresses.map((addr) => (
-                          <AddressCard
-                            key={addr.id}
-                            address={addr}
-                            onSetDefault={handleSetDefaultAddress}
-                            onDelete={handleDeleteAddress}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <FaMapMarkerAlt className="mx-auto text-gray-300 text-5xl mb-4" />
-                        <p className="text-gray-500">لا توجد عناوين محفوظة</p>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* الإشعارات */}
-                {activeTab === 'notifications' && (
-                  <motion.div
-                    key="notifications"
-                    variants={fadeInUp}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100/50 p-8"
-                  >
-                    <h2 className="text-2xl font-bold text-gray-800 mb-6">الإشعارات</h2>
-                    
-                    {notifications.length > 0 ? (
-                      <div className="space-y-3">
-                        {notifications.map((notif) => (
-                          <motion.div
-                            key={notif.id}
-                            whileHover={{ x: -4 }}
-                            className={`p-4 rounded-xl border ${
-                              notif.read 
-                                ? 'border-gray-100 bg-white' 
-                                : 'border-[#f78b9b]/20 bg-[#f78b9b]/5'
-                            }`}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                                notif.read ? 'bg-gray-100' : 'bg-[#f78b9b] text-white'
-                              }`}>
-                                <FaBell size={16} />
-                              </div>
-                              <div className="flex-1">
-                                <h4 className="font-semibold text-gray-800">{notif.title}</h4>
-                                <p className="text-sm text-gray-500 mt-1">{notif.message}</p>
-                                <p className="text-xs text-gray-400 mt-2">{notif.time}</p>
-                              </div>
-                              {!notif.read && (
-                                <div className="w-2 h-2 bg-[#f78b9b] rounded-full" />
-                              )}
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <FaRegBell className="mx-auto text-gray-300 text-5xl mb-4" />
-                        <p className="text-gray-500">لا توجد إشعارات جديدة</p>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
               </AnimatePresence>
             </motion.div>
           </div>
         </div>
       </div>
+
+      {/* النافذة المنبثقة لتفاصيل الطلب */}
+      <AnimatePresence>
+        {showOrderModal && orderDetails && (
+          <OrderDetailsModal
+            order={orderDetails}
+            onClose={() => setShowOrderModal(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {loadingOrder && (
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-6">
+            <FaSpinner className="animate-spin text-4xl text-[#f78b9b] mx-auto" />
+            <p className="mt-2 text-gray-600">جاري تحميل التفاصيل...</p>
+          </div>
+        </div>
+      )}
     </>
   );
 };

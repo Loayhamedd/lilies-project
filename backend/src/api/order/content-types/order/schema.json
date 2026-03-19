@@ -53,10 +53,10 @@
       "type": "datetime",
       "required": true
     },
-    "coupon": {
+    "custom_box": {
       "type": "relation",
       "relation": "oneToOne",
-      "target": "api::coupon.coupon"
+      "target": "api::custom-box.custom-box"
     }
   }
 }

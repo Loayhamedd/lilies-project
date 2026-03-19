@@ -1,0 +1,72 @@
+{
+  "kind": "collectionType",
+  "collectionName": "custom_boxes",
+  "info": {
+    "singularName": "custom-box",
+    "pluralName": "custom-boxes",
+    "displayName": "custom-box"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "users_permissions_user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "items": {
+      "type": "json",
+      "required": true
+    },
+    "total": {
+      "type": "decimal",
+      "required": true
+    },
+    "message": {
+      "type": "blocks"
+    },
+    "occasion": {
+      "type": "enumeration",
+      "enum": [
+        "birthday",
+        "anniversary",
+        "graduation",
+        " wedding",
+        " mother",
+        " friendship",
+        " selflove",
+        " other"
+      ]
+    },
+    "ribbonColor": {
+      "type": "string"
+    },
+    "packaging": {
+      "type": "enumeration",
+      "enum": [
+        "standard",
+        "premium",
+        "deluxe"
+      ]
+    },
+    "designStatus": {
+      "type": "enumeration",
+      "required": true,
+      "enum": [
+        "saved",
+        "ordered"
+      ]
+    },
+    "order": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::order.order"
+    }
+  }
+}

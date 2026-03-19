@@ -31,7 +31,7 @@ const AboutPage = () => {
           </div>
           
           <h1 className="text-5xl lg:text-6xl font-light text-gray-900 mb-4">
-            من <span className="font-bold bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent">نحن</span>
+            من <span className="font-bold bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent text-5xl">نحن</span>
           </h1>
           
           <p className="text-gray-500 text-lg max-w-3xl mx-auto leading-relaxed">
@@ -51,18 +51,18 @@ const AboutPage = () => {
           <div className="flex flex-col lg:flex-row items-center gap-12">
             <div className="lg:w-1/2">
               <h2 className="text-3xl lg:text-4xl font-light text-gray-800 mb-4">
-                قصتنا <span className="font-bold text-[#f78b9b]">تبدأ</span>
+                قصتنا <span className="font-bold text-[#f78b9b] text-4xl">تبدأ</span>
               </h2>
               <div className="w-20 h-1 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] rounded-full mb-6"></div>
-              <p className="text-gray-600 leading-relaxed mb-4">
+              <p className="text-gray-600 leading-relaxed mb-4 text-base lg:text-lg">
                 في عام 2020، انطلقت LILIES من حلم بسيط: تقديم تجربة جمال استثنائية تجمع بين الجودة العالية واللمسة الأنثوية الفريدة. 
                 بدأت رحلتنا بمجموعة صغيرة من منتجات العناية بالبشرة، وسرعان ما نمت بفضل ثقة عملائنا.
               </p>
-              <p className="text-gray-600 leading-relaxed mb-4">
+              <p className="text-gray-600 leading-relaxed mb-4 text-base lg:text-lg">
                 اليوم، نحن فخورون بتقديم مجموعة واسعة من المنتجات التي تجمع بين الفعالية والجمال. 
                 كل منتج نقدمه يتم اختياره بعناية فائقة لضمان أفضل تجربة لعملائنا.
               </p>
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-gray-600 leading-relaxed text-base lg:text-lg">
                 نؤمن بأن كل امرأة تستحق أن تشعر بالجمال والثقة. لهذا نسعى دائماً لتقديم الأفضل، 
                 ونعمل على تطوير منتجاتنا باستمرار لتلبية احتياجاتك.
               </p>
@@ -73,7 +73,7 @@ const AboutPage = () => {
                 <div className="absolute -inset-4 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] rounded-3xl blur-2xl opacity-30"></div>
                 <div className="relative bg-white rounded-3xl overflow-hidden shadow-2xl">
                   <img 
-                    src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?ixlib=rb-4.1.0&auto=format&fit=crop&w=800&q=80" 
+                    src="src/assets/about.png" 
                     alt="LILIES Story" 
                     className="w-full h-auto"
                   />
@@ -95,7 +95,7 @@ const AboutPage = () => {
               <FaHeart className="text-white text-2xl" />
             </div>
             <h3 className="text-2xl font-bold text-gray-800 mb-3">رسالتنا</h3>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-gray-600 leading-relaxed text-base lg:text-lg">
               تمكين المرأة من اكتشاف جمالها الطبيعي وتعزيز ثقتها بنفسها من خلال منتجات عناية فاخرة 
               تجمع بين الجودة العالية والتصميم الأنيق.
             </p>
@@ -111,7 +111,7 @@ const AboutPage = () => {
               <FaStar className="text-white text-2xl" />
             </div>
             <h3 className="text-2xl font-bold text-gray-800 mb-3">رؤيتنا</h3>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-gray-600 leading-relaxed text-base lg:text-lg">
               أن نكون الخيار الأول للمرأة العصرية التي تبحث عن التميز في عالم الجمال، 
               ونصنع معاً مجتمعاً من النساء الواثقات بجمالهن.
             </p>
@@ -126,7 +126,7 @@ const AboutPage = () => {
           className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-8 lg:p-12 mb-16 border border-gray-100"
         >
           <h2 className="text-3xl lg:text-4xl font-light text-gray-800 text-center mb-12">
-            قيمنا <span className="font-bold text-[#f78b9b]">التي نؤمن بها</span>
+            قيمنا <span className="font-bold text-[#f78b9b] text-4xl">التي نؤمن بها</span>
           </h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -164,57 +164,7 @@ const AboutPage = () => {
           </div>
         </motion.div>
 
-        {/* خريطة وهمية */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mb-16 relative overflow-hidden rounded-3xl shadow-xl border border-gray-100"
-        >
-          <div className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md">
-            <div className="flex items-center gap-2">
-              <FaMapMarkerAlt className="text-[#f78b9b]" />
-              <span className="text-sm font-medium text-gray-700">الرياض، المملكة العربية السعودية</span>
-            </div>
-          </div>
-          
-          <div className="relative h-96 bg-gradient-to-br from-[#f78b9b]/20 to-[#FFDAB9]/20 overflow-hidden">
-            <div className="absolute inset-0">
-              <div className="absolute top-1/4 left-0 w-full h-px bg-[#f78b9b]/20"></div>
-              <div className="absolute top-2/4 left-0 w-full h-px bg-[#f78b9b]/20"></div>
-              <div className="absolute top-3/4 left-0 w-full h-px bg-[#f78b9b]/20"></div>
-              
-              <div className="absolute top-1/3 left-1/4 w-16 h-16 border-2 border-[#f78b9b]/30 rounded-full animate-pulse"></div>
-              <div className="absolute top-2/3 left-1/2 w-24 h-24 border-2 border-[#FFDAB9]/30 rounded-full animate-pulse delay-1000"></div>
-              <div className="absolute bottom-1/4 right-1/4 w-20 h-20 border-2 border-[#f78b9b]/30 rounded-full animate-pulse delay-2000"></div>
-              
-              <div className="absolute top-1/3 left-1/4 w-3 h-3 bg-[#f78b9b] rounded-full shadow-lg shadow-[#f78b9b]/50"></div>
-              <div className="absolute top-2/3 left-1/2 w-3 h-3 bg-[#FFDAB9] rounded-full shadow-lg shadow-[#FFDAB9]/50"></div>
-              <div className="absolute bottom-1/4 right-1/4 w-3 h-3 bg-[#f78b9b] rounded-full shadow-lg shadow-[#f78b9b]/50"></div>
-              
-              <svg className="absolute inset-0 w-full h-full">
-                <line x1="25%" y1="33%" x2="50%" y2="66%" stroke="#f78b9b" strokeWidth="1" strokeDasharray="5,5" opacity="0.3" />
-                <line x1="50%" y1="66%" x2="75%" y2="25%" stroke="#FFDAB9" strokeWidth="1" strokeDasharray="5,5" opacity="0.3" />
-                <line x1="75%" y1="25%" x2="25%" y2="33%" stroke="#f78b9b" strokeWidth="1" strokeDasharray="5,5" opacity="0.3" />
-              </svg>
-            </div>
-            
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full shadow-xl border border-[#f78b9b]/20">
-              <div className="flex items-center gap-2">
-                <LilyIcon className="w-5 h-5 text-[#f78b9b]" />
-                <span className="text-sm font-medium text-gray-700">LILIES - الرياض</span>
-              </div>
-            </div>
-            
-            {/* معلومات إضافية */}
-            <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-md">
-              <p className="text-xs text-gray-600 flex items-center gap-2">
-                <FaMapMarkerAlt className="text-[#f78b9b] text-xs" />
-                <span>حي النرجس، شارع الأمير مشعل</span>
-              </p>
-            </div>
-          </div>
-        </motion.div>
+        {/* تم حذف قسم الخريطة بالكامل */}
 
         {/* إحصائيات سريعة */}
         <motion.div 
@@ -248,26 +198,23 @@ const AboutPage = () => {
           transition={{ delay: 0.8 }}
           className="bg-gradient-to-r from-[#f78b9b]/5 to-[#FFDAB9]/5 rounded-3xl p-8 border border-gray-100"
         >
-          <h2 className="text-2xl font-light text-gray-800 text-center mb-8">
-            لماذا <span className="font-bold text-[#f78b9b]">التسوق معنا</span>
+          <h2 className="text-3xl font-light text-gray-800 text-center mb-8">
+            لماذا <span className="font-bold text-[#f78b9b] text-4xl">التسوق معنا</span>
           </h2>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className="text-center">
               <FaTruck className="text-[#f78b9b] text-xl mx-auto mb-2" />
-              <p className="text-xs text-gray-600">شحن سريع</p>
+              <p className="text-sm text-gray-600">شحن سريع</p>
             </div>
             <div className="text-center">
               <FaShieldAlt className="text-[#f78b9b] text-xl mx-auto mb-2" />
-              <p className="text-xs text-gray-600">منتجات أصلية</p>
+              <p className="text-sm text-gray-600">منتجات أصلية</p>
             </div>
-            <div className="text-center">
-              <FaUndo className="text-[#f78b9b] text-xl mx-auto mb-2" />
-              <p className="text-xs text-gray-600">إرجاع مجاني</p>
-            </div>
+
             <div className="text-center">
               <FaClock className="text-[#f78b9b] text-xl mx-auto mb-2" />
-              <p className="text-xs text-gray-600">دعم 24/7</p>
+              <p className="text-sm text-gray-600">دعم 24/7</p>
             </div>
           </div>
         </motion.div>
@@ -285,10 +232,10 @@ const AboutPage = () => {
           <Link
             to="/contact"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white rounded-full font-medium hover:shadow-xl hover:shadow-[#f78b9b]/40 transition-all hover:scale-105"
+            className="inline-flex items-center gap-3 px-12 py-8 bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white rounded-full font-medium hover:shadow-xl hover:shadow-[#f78b9b]/40 transition-all hover:scale-105"
           >
-            <span>تواصلي معنا</span>
-            <svg className="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className='text-2xl'>تواصلي معنا</span>
+            <svg className="w-6 h-6 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </Link>

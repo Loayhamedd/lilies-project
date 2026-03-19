@@ -6,14 +6,58 @@
     font-family: 'Cairo', 'Montserrat', sans-serif;
     direction: rtl;
     scroll-behavior: smooth;
+    font-size: 16px; /* تحديد حجم الخط الأساسي */
   }
   
   body {
     @apply bg-white text-gray-800 overflow-x-hidden;
+    font-size: 1rem; /* 16px */
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply tracking-tight;
+  }
+
+  /* ضبط أحجام الخطوط للعناوين */
+  h1 {
+    font-size: 2.5rem; /* 40px */
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: 2rem; /* 32px */
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 1.4;
+  }
+  h4 {
+    font-size: 1.5rem; /* 24px */
+    line-height: 1.4;
+  }
+  h5 {
+    font-size: 1.25rem; /* 20px */
+    line-height: 1.5;
+  }
+  h6 {
+    font-size: 1rem; /* 16px */
+    line-height: 1.5;
+  }
+
+  /* ضبط النصوص العادية */
+  p, span, a, li, button, input, textarea, select {
+    font-size: 1rem; /* 16px */
+  }
+
+  /* نصوص صغيرة */
+  .text-small {
+    font-size: 0.875rem; /* 14px */
+  }
+
+  /* نصوص أصغر */
+  .text-xsmall {
+    font-size: 0.75rem; /* 12px */
   }
 }
 
@@ -46,12 +90,16 @@
     @apply bg-gradient-to-r from-[#FFB6C1] to-[#FFDAB9] text-white rounded-full 
            hover:shadow-lg hover:shadow-[#FFB6C1]/30 transition-all duration-300 
            hover:scale-105 font-medium;
+    font-size: 1rem; /* 16px */
+    padding: 0.75rem 1.5rem; /* 12px 24px */
   }
 
   .btn-outline {
     @apply border-2 border-[#FFB6C1] text-[#FFB6C1] rounded-full 
            hover:bg-[#FFB6C1] hover:text-white transition-all duration-300
            font-medium;
+    font-size: 1rem; /* 16px */
+    padding: 0.75rem 1.5rem; /* 12px 24px */
   }
 
   /* بطاقات */
@@ -364,5 +412,19 @@
   .animate-slideInRight,
   .animate-fadeInUp {
     animation-duration: 0.4s;
+  }
+  
+  html {
+    font-size: 14px; /* تصغير الخط قليلاً على الجوال */
+  }
+  
+  h1 {
+    font-size: 2rem; /* 32px */
+  }
+  h2 {
+    font-size: 1.75rem; /* 28px */
+  }
+  h3 {
+    font-size: 1.5rem; /* 24px */
   }
 }

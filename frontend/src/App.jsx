@@ -7,6 +7,7 @@ import { CombinedAuthProvider } from './core/context/CombinedAuthProvider';
 import { ProductProvider } from './core/context/ProductContext';
 import { BoxProvider } from './core/context/BoxContext';
 import { CategoryProvider } from './core/context/CategoryContext';
+import { CustomBoxProvider } from './core/context/CustomBoxContext';
 
 import Header from './core/components/layout/Header';
 import Footer from './core/components/layout/Footer';
@@ -24,6 +25,7 @@ import FavoritesPage from './features/user/pages/FavoritesPage';
 import AccountPage from './features/user/pages/AccountPage';
 import LoginPage from './features/auth/pages/LoginPage';
 import ForgotPasswordPage from './features/auth/pages/ForgotPasswordPage';
+import ResetPasswordPage from './features/auth/pages/ResetPasswordPage';
 import BoxesPage from './features/boxes/pages/BoxesPage';
 import BoxDetailPage from './features/boxes/pages/BoxDetailPage';
 import CustomBoxPage from './features/boxes/pages/CustomBoxPage';
@@ -69,7 +71,9 @@ const AppLayout = () => {
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/login" element={<LoginPage />} />
+
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/boxes" element={<BoxesPage />} />
           <Route path="/box/:boxId" element={<BoxDetailPage />} />
           <Route path="/custom-box" element={<CustomBoxPage />} />
@@ -123,8 +127,10 @@ function App() {
             <CartProvider>
               <ProductProvider>       
                 <BoxProvider>
-                  <CategoryProvider>    
-                    <AppLayout />
+                  <CategoryProvider>
+                    <CustomBoxProvider>
+                      <AppLayout />
+                    </CustomBoxProvider>
                   </CategoryProvider>
                 </BoxProvider>
               </ProductProvider>

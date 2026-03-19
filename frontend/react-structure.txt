@@ -1,0 +1,156 @@
+﻿===== هيكل مشروع React =====
+
+التاريخ: 03/16/2026 16:25:22
+
+==================================================
+  📄 .gitignore [253 B]
+  📄 eslint.config.js [758 B]
+  📄 index.html [566 B]
+  📄 package.json [1.03 KB]
+  📄 package-lock.json [149.85 KB]
+  📁 public
+    📄 logo.png [995.49 KB]
+  📄 react-structure.txt [335 B]
+  📄 README.md [9.63 KB]
+  📁 src
+    📄 App.jsx [6.47 KB]
+    📁 assets
+      📁 auth
+        📄 login.jpg [10.19 MB]
+        📄 login1.jpg [14.37 MB]
+        📄 login2.jpg [4.76 MB]
+        📄 login3.jpg [5.21 MB]
+      📁 home
+        📄 app1.png [148.46 KB]
+        📄 app2.jpg [230.4 KB]
+        📄 hero.png [1.6 MB]
+        📄 makeup.jpg [2.96 MB]
+        📄 morning.jpg [11.23 MB]
+        📄 skin.jpg [5.08 MB]
+        📄 skin2.jpg [2.58 MB]
+        📄 tools.jpg [2 MB]
+      📁 products
+        📄 box.jpg [3.75 MB]
+        📄 Brush .jpg [10.3 MB]
+        📄 cherry.jpg [1.44 MB]
+        📄 night.jpg [12.15 MB]
+        📄 strawberry.jpg [868.07 KB]
+        📄 teddy.png [1.23 MB]
+      📁 slider
+        📄 slider1.jpg [11.48 MB]
+        📄 slider2.png [1.31 MB]
+        📄 slider3.png [1.27 MB]
+    📁 core
+      📁 api
+        📄 auth.js [3.21 KB]
+        📄 axios.js [1.61 KB]
+        📄 boxes.js [3.18 KB]
+        📄 categories.js [1.66 KB]
+        📄 config.js [93 B]
+        📄 orders.js [6.13 KB]
+        📄 products.js [4.1 KB]
+        📄 reviews.js [3.64 KB]
+        📄 users.js [1.83 KB]
+      📁 components
+        📁 layout
+          📄 FloatingButtons.jsx [2.83 KB]
+          📄 Footer.jsx [10.81 KB]
+          📄 Header.jsx [23.14 KB]
+        📁 ui
+          📄 Button.jsx [1.42 KB]
+          📄 LilyIcon.jsx [646 B]
+      📁 context
+        📄 AdminAuthContext.jsx [1.51 KB]
+        📄 AuthContext.jsx [1.12 KB]
+        📄 BoxContext.jsx [1.75 KB]
+        📄 CartContext.jsx [3.9 KB]
+        📄 CategoryContext.jsx [1.63 KB]
+        📄 CombinedAuthProvider.jsx [1.75 KB]
+        📄 CustomBoxContext.jsx [6.4 KB]
+        📄 ProductContext.jsx [1.83 KB]
+    📁 data
+      📄 adminData.js [5.77 KB]
+    📁 features
+      📁 admin
+        📁 components
+          📁 charts
+            📄 OrdersChart.jsx [1.77 KB]
+            📄 SalesChart.jsx [2.75 KB]
+            📄 TopProductsChart.jsx [2.25 KB]
+          📁 common
+            📄 ConfirmModal.jsx [2.35 KB]
+            📄 DataTable.jsx [6.77 KB]
+            📄 StatsCard.jsx [1.64 KB]
+            📄 StatusBadge.jsx [2.6 KB]
+          📁 layout
+            📄 AdminHeader.jsx [9.73 KB]
+            📄 AdminLayout.jsx [1.87 KB]
+            📄 AdminSidebar.jsx [10.06 KB]
+        📁 data
+          📄 mockData.js [12.21 KB]
+        📁 pages
+          📄 Analytics.jsx [11.12 KB]
+          📁 Boxes
+          📄 Boxes.jsx [9.82 KB]
+            📄 AddBox.jsx [25.09 KB]
+          📄 Categories.jsx [10.45 KB]
+          📄 Coupons.jsx [13.22 KB]
+          📄 Dashboard.jsx [6.47 KB]
+          📄 Notifications.jsx [8.92 KB]
+          📄 OrderDetails.jsx [8.77 KB]
+          📄 Orders.jsx [8.1 KB]
+          📁 Products
+            📄 AddProduct.jsx [16.78 KB]
+            📄 EditProduct.jsx [15.11 KB]
+            📄 ProductsList.jsx [8.8 KB]
+          📄 Reviews.jsx [12.71 KB]
+          📄 Settings.jsx [17.64 KB]
+          📄 Users.jsx [12.3 KB]
+      📁 auth
+        📁 pages
+          📄 ForgotPasswordPage.jsx [6.4 KB]
+          📄 LoginPage.jsx [19.21 KB]
+      📁 boxes
+        📄 AddBox.jsx [24.55 KB]
+        📁 pages
+          📄 BoxDetailPage.jsx [22.36 KB]
+          📄 BoxesPage.jsx [9.96 KB]
+          📄 CustomBoxPage.jsx [36.86 KB]
+      📁 checkout
+        📁 pages
+          📄 CheckoutPage.jsx [25.07 KB]
+      📁 home
+        📁 components
+          📄 AppDownload.jsx [6.9 KB]
+          📄 CategoryGrid.jsx [21.04 KB]
+          📄 Hero.jsx [8.22 KB]
+          📄 ValuePropBar.css [428 B]
+          📄 ValuePropBar.jsx [5.7 KB]
+        📄 HomePage.jsx [418 B]
+      📁 products
+        📁 components
+          📄 ProductCard.jsx [4.13 KB]
+        📁 data
+          📄 categories.js [1.31 KB]
+        📁 pages
+          📄 ProductDetailPage.jsx [23.67 KB]
+          📄 ProductsPage.jsx [13.47 KB]
+      📁 static
+        📁 pages
+          📄 AboutPage.jsx [16.54 KB]
+          📄 ContactPage.jsx [15.25 KB]
+          📄 NewCollectionPage.jsx [697 B]
+      📁 user
+        📁 pages
+          📄 AccountPage.jsx [32.15 KB]
+          📄 FavoritesPage.jsx [677 B]
+    📄 index.css [8.65 KB]
+    📄 main.jsx [234 B]
+  📄 tailwind.config.js [524 B]
+  📄 vite.config.js [229 B]
+
+==================================================
+
+===== إحصائيات =====
+عدد المجلدات: 41
+عدد الملفات: 105

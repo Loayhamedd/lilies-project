@@ -11,7 +11,6 @@ export const useCart = () => {
   return context;
 };
 
-
 export const CartProvider = ({ children }) => {
   // تحميل العربة من localStorage عند بدء التطبيق
   const [cartItems, setCartItems] = useState(() => {
@@ -94,9 +93,13 @@ export const CartProvider = ({ children }) => {
     );
   };
 
-  // تفريغ العربة
+  // تفريغ العربة - نسخة معدلة مع console.log
   const clearCart = () => {
+    console.log('🧹 تفريغ السلة...');
     setCartItems([]);
+    // تأكد من مسح localStorage أيضاً
+    localStorage.removeItem('cart');
+    console.log('✅ تم تفريغ السلة');
   };
 
   // حساب العدد الإجمالي للعناصر

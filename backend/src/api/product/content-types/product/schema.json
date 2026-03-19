@@ -75,11 +75,6 @@
     },
     "gallery": {
       "type": "json"
-    },
-    "review": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::review.review"
     }
   }
 }

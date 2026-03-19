@@ -20,12 +20,13 @@ const FloatingButtons = () => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const whatsappNumber = "963984887615";
 
   return (
     <div className="fixed bottom-6 left-6 flex flex-col space-y-4 z-50">
       {/* زر الواتساب */}
       <a 
-        href="https://wa.me/your-number" 
+        href={`https://wa.me/${whatsappNumber}`} 
         target="_blank" 
         rel="noopener noreferrer"
         className="w-14 h-14 bg-[#25D366] text-white rounded-full shadow-lg 
@@ -41,7 +42,7 @@ const FloatingButtons = () => {
       
       {/* زر الإنستغرام */}
       <a 
-        href="https://instagram.com/lilies.store" 
+        href="https://www.instagram.com/lile._.es/" 
         target="_blank" 
         rel="noopener noreferrer"
         className="w-14 h-14 bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcaf45] 
@@ -58,10 +59,10 @@ const FloatingButtons = () => {
       {showScroll && (
         <button
           onClick={scrollToTop}
-          className="w-13 h-13 bg-white text-[#FFB6C1] rounded-full shadow-lg 
+          className="w-14 h-14 bg-white text-[#FFB6C1] rounded-full shadow-lg 
                      flex items-center justify-center
                      hover:bg-[#FFB6C1] hover:text-white transition-all duration-300
-                     border-2 border-[#FFB6C1] hover:scale-110 hover:rotate-12 mr-1"
+                     border-2 border-[#FFB6C1] hover:scale-110 hover:rotate-12"
           aria-label="Scroll to top"
         >
           <svg 

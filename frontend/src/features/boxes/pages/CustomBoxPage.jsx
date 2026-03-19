@@ -17,129 +17,14 @@ import 'react-toastify/dist/ReactToastify.css';
 import LilyIcon from '../../../core/components/ui/LilyIcon';
 import { useCart } from '../../../core/context/CartContext';
 import { useAuth } from '../../../core/context/AuthContext';
-
-// قاعدة بيانات المنتجات المتاحة للتخصيص
-const availableProducts = [
-  {
-    id: 'p1',
-    name: 'ماسك العين بالكرز',
-    category: 'العناية بالبشرة',
-    price: 89,
-    image: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🍒',
-    description: 'ماسك غني بمستخلص الكرز لترطيب منطقة العين',
-    benefits: ['ترطيب عميق', 'مضاد للأكسدة'],
-    inStock: true,
-    popular: true
-  },
-  {
-    id: 'p2',
-    name: 'كريم مرطب بالفراولة',
-    category: 'العناية بالبشرة',
-    price: 79,
-    image: 'https://images.unsplash.com/photo-1629198688000-71f23e745b6e?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🍓',
-    description: 'كريم مرطب بخلاصة الفراولة لبشرة نضرة',
-    benefits: ['ترطيب', 'تفتيح'],
-    inStock: true,
-    popular: true
-  },
-  {
-    id: 'p3',
-    name: 'سيروم فيتامين C',
-    category: 'العناية بالبشرة',
-    price: 129,
-    image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '✨',
-    description: 'سيروم مركز بفيتامين C لتفتيح البشرة',
-    benefits: ['تفتيح', 'إشراقة'],
-    inStock: true,
-    popular: true
-  },
-  {
-    id: 'p4',
-    name: 'طقم فرش مكياج',
-    category: 'أدوات مكياج',
-    price: 189,
-    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🪞',
-    description: 'طقم فرش احترافي من ألياف ناعمة',
-    benefits: ['احترافي', 'ناعم'],
-    inStock: true
-  },
-  {
-    id: 'p5',
-    name: 'أحمر شفاه سائل مات',
-    category: 'مكياج',
-    price: 89,
-    image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '💄',
-    description: 'أحمر شفاه طويل المفعول',
-    benefits: ['يدوم طويلاً', 'غير لزج'],
-    inStock: true
-  },
-  {
-    id: 'p6',
-    name: 'لوحة ظلال عيون',
-    category: 'مكياج',
-    price: 159,
-    image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🎨',
-    description: 'بالتة 12 لون غني ومتنوع',
-    benefits: ['ألوان غنية', 'قابلة للدمج'],
-    inStock: true
-  },
-  {
-    id: 'p7',
-    name: 'كريم ليلي مغذي',
-    category: 'العناية بالبشرة',
-    price: 119,
-    image: 'https://images.unsplash.com/photo-1631730359585-38a4935cbec4?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🌙',
-    description: 'كريم ليلي لتجديد البشرة',
-    benefits: ['تغذية عميقة', 'تجديد الخلايا'],
-    inStock: true
-  },
-  {
-    id: 'p8',
-    name: 'زيت تدليك بالكرز',
-    category: 'العناية بالجسم',
-    price: 71,
-    image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🍒',
-    description: 'زيت طبيعي للتدليك والاسترخاء',
-    benefits: ['استرخاء', 'ترطيب'],
-    inStock: true
-  },
-  {
-    id: 'p9',
-    name: 'تونر منعش',
-    category: 'العناية بالبشرة',
-    price: 69,
-    image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '💧',
-    description: 'تونر لتنقية وترطيب البشرة',
-    benefits: ['تنقية', 'انتعاش'],
-    inStock: true
-  },
-  {
-    id: 'p10',
-    name: 'لوشن جسم معطر',
-    category: 'العناية بالجسم',
-    price: 89,
-    image: 'https://images.unsplash.com/photo-1570194065650-d99fb4b8ccb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    icon: '🌸',
-    description: 'لوشن خفيف برائحة منعشة',
-    benefits: ['ترطيب', 'رائحة عطرة'],
-    inStock: true
-  }
-];
+import { useCustomBox } from '../../../core/context/CustomBoxContext';
+import { useProducts } from '../../../core/context/ProductContext';
+import { useBoxes } from '../../../core/context/BoxContext';
 
 // خيارات التغليف
 const packagingOptions = [
   { id: 'standard', name: 'تغليف قياسي', price: 0, icon: '📦', description: 'تغليف أنيق وبسيط' },
-  { id: 'premium', name: 'تغليف فاخر', price: 25, icon: '🎁', description: 'صندوق هدايا فاخر مع شريط ساتان' },
-  { id: 'deluxe', name: 'تغليف ديلوكس', price: 45, icon: '💎', description: 'صندوق مخملي مع وردة طبيعية وبطاقة تهنئة' }
+  { id: 'premium', name: 'تغليف فاخر', price: 'حسب الحجم', icon: '🎁', description: 'صندوق هدايا فاخر مع شريط ساتان' }
 ];
 
 // خيارات المناسبات
@@ -179,7 +64,17 @@ const suggestedMessages = [
 const CustomBoxPage = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
+  const { 
+    currentDesign, 
+    addItem, 
+    removeItem, 
+    updateQuantity,
+    resetDesign,
+    loading: customBoxLoading 
+  } = useCustomBox();
+  const { products, loading: productsLoading } = useProducts();
+  const { boxes } = useBoxes();
   
   // حالة البوكس المخصص
   const [step, setStep] = useState(1);
@@ -189,33 +84,46 @@ const CustomBoxPage = () => {
   const [packaging, setPackaging] = useState('standard');
   const [occasion, setOccasion] = useState('');
   const [ribbonColor, setRibbonColor] = useState('pink');
-  const [message, setMessage] = useState('');
   const [customMessage, setCustomMessage] = useState('');
   const [boxName, setBoxName] = useState('بوكسي المخصص');
   const [isGift, setIsGift] = useState(false);
   const [showMessageSuggestions, setShowMessageSuggestions] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
-  // حساب السعر الإجمالي - بالدولار
-  const productsTotal = selectedProducts.reduce((sum, item) => sum + item.price, 0);
-  const packagingPrice = packagingOptions.find(p => p.id === packaging)?.price || 0;
-  const totalPrice = productsTotal + packagingPrice;
+  // تحميل المنتجات من Strapi
+  const availableProducts = products.map(product => ({
+    id: product.id,
+    name: product.name,
+    category: product.category || 'منتجات',
+    price: product.price,
+    image: product.image || 'https://via.placeholder.com/200',
+    icon: product.icon || '✨',
+    description: product.description || 'منتج عالي الجودة',
+    benefits: product.benefits || ['جودة عالية', 'منتج مميز'],
+    inStock: product.inStock !== false,
+    popular: product.rating > 4.5
+  }));
 
-  // الفئات المتاحة
+  // الفئات المتاحة من Strapi
   const categories = ['all', ...new Set(availableProducts.map(p => p.category))];
 
   // فلترة المنتجات
   const filteredProducts = availableProducts.filter(product => {
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
-    const matchesSearch = product.name.includes(searchQuery) || product.description.includes(searchQuery);
+    const matchesSearch = product.name?.includes(searchQuery) || product.description?.includes(searchQuery);
     return matchesCategory && matchesSearch && product.inStock;
   });
+
+  // حساب السعر الإجمالي
+  const productsTotal = selectedProducts.reduce((sum, item) => sum + item.price, 0);
+  const packagingPrice = packaging === 'standard' ? 0 : 0; // التغليف الفاخر لا يضاف للمجموع
+  const totalPrice = productsTotal + packagingPrice;
 
   // إضافة منتج
   const addProduct = (product) => {
     if (!selectedProducts.find(p => p.id === product.id)) {
       setSelectedProducts([...selectedProducts, product]);
+      addItem(product, 1);
       toast.success(`تمت إضافة ${product.name} إلى البوكس`, {
         position: "bottom-center",
         autoClose: 2000,
@@ -232,6 +140,7 @@ const CustomBoxPage = () => {
   // إزالة منتج
   const removeProduct = (productId) => {
     setSelectedProducts(selectedProducts.filter(p => p.id !== productId));
+    removeItem(productId);
     toast.info('تمت إزالة المنتج من البوكس', {
       position: "bottom-center",
       autoClose: 2000
@@ -244,26 +153,9 @@ const CustomBoxPage = () => {
     setShowMessageSuggestions(false);
   };
 
-  // حفظ البوكس
-  const saveBox = () => {
-    if (selectedProducts.length === 0) {
-      toast.warning('الرجاء اختيار منتج واحد على الأقل', {
-        position: "bottom-center",
-        autoClose: 3000
-      });
-      return;
-    }
-    
-    setIsSaved(true);
-    toast.success('تم حفظ البوكس المخصص', {
-      position: "bottom-center",
-      autoClose: 2000
-    });
-  };
-
-  // إضافة إلى السلة - مع التحقق من تسجيل الدخول
+  // ✅ الدالة المعدلة - إضافة إلى السلة مع البيانات الكاملة
   const addToCartHandler = () => {
-    // ✅ التحقق من تسجيل الدخول
+    // التحقق من تسجيل الدخول
     if (!isLoggedIn) {
       toast.warning('يجب تسجيل الدخول أولاً لإضافة البوكسات إلى السلة');
       setTimeout(() => navigate('/login'), 1500);
@@ -278,20 +170,37 @@ const CustomBoxPage = () => {
       return;
     }
 
-    addToCart({
+    // تحضير بيانات المنتجات المختارة بشكل كامل
+    const customItems = selectedProducts.map(p => ({
+      name: p.name,
+      price: p.price,
+      quantity: 1,
+      image: p.image || 'https://via.placeholder.com/200'
+    }));
+
+    console.log('📦 المنتجات المختارة:', customItems);
+
+    // إضافة البوكس المخصص إلى السلة مع جميع البيانات
+    const customBoxData = {
       id: 'custom-' + Date.now(),
-      name: boxName,
+      name: boxName || 'بوكس مخصص',
       price: totalPrice,
-      image: selectedProducts[0]?.image,
+      image: selectedProducts[0]?.image || 'https://via.placeholder.com/200',
       brand: 'LILIES',
       quantity: 1,
-      custom: true,
+      type: 'custom-box', // مهم جداً للتمييز
+      customItems: customItems, // هذا هو المهم - المنتجات المختارة
       products: selectedProducts,
-      packaging,
-      occasion,
+      packaging: packaging,
+      // occasion: occasion,
       message: customMessage,
-      ribbonColor
-    });
+      ribbonColor: ribbonColor,
+      packagingPrice: packagingPrice
+    };
+
+    console.log('🛒 إضافة للسلة:', customBoxData);
+
+    addToCart(customBoxData);
 
     toast.success('تمت إضافة البوكس المخصص إلى السلة', {
       position: "bottom-center",
@@ -299,6 +208,7 @@ const CustomBoxPage = () => {
       icon: '🎁'
     });
 
+    // التوجه إلى صفحة السلة
     setTimeout(() => navigate('/checkout'), 1500);
   };
 
@@ -320,6 +230,17 @@ const CustomBoxPage = () => {
     setStep(step - 1);
     window.scrollTo(0, 0);
   };
+
+  if (productsLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#f78b9b]/5 to-[#FFDAB9]/5 pt-24 pb-16 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#f78b9b] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-500">جاري تحميل المنتجات...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -345,7 +266,7 @@ const CustomBoxPage = () => {
               </motion.div>
             </div>
             <h1 className="text-5xl lg:text-6xl font-light text-gray-900 mb-3">
-              صممي <span className="font-bold bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent">بوكسك</span>
+              صممي <span className="font-bold bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] bg-clip-text text-transparent text-5xl">بوكسك</span>
             </h1>
             <p className="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">
               أنتِ المصممة... اختاري منتجاتك المفضلة وأضيفي لمساتك الخاصة لتحصلي على بوكس فريد يعبر عن شخصيتك
@@ -377,10 +298,10 @@ const CustomBoxPage = () => {
               ))}
             </div>
             <div className="flex justify-between mt-2 px-2">
-              <span className="text-xs text-gray-400">اختيار المنتجات</span>
-              <span className="text-xs text-gray-400">التغليف</span>
-              <span className="text-xs text-gray-400">اللمسات الأخيرة</span>
-              <span className="text-xs text-gray-400">المراجعة</span>
+              <span className="text-lg text-gray-400">اختيار المنتجات</span>
+              <span className="text-lg text-gray-400">التغليف</span>
+              <span className="text-lg text-gray-400">اللمسات الأخيرة</span>
+              <span className="text-lg text-gray-400">المراجعة</span>
             </div>
           </div>
 
@@ -392,11 +313,11 @@ const CustomBoxPage = () => {
               exit={{ opacity: 0, x: -20 }}
             >
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* قائمة المنتجات المتاحة */}
+                {/* قائمة المنتجات المتاحة من Strapi */}
                 <div className="lg:col-span-2">
                   <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl p-6">
-                    <h2 className="text-2xl font-light text-gray-800 mb-6">
-                      اختاري <span className="font-bold text-[#f78b9b]">منتجاتك</span>
+                    <h2 className="text-3xl font-light text-gray-800 mb-6">
+                      اختاري <span className="font-bold text-[#f78b9b] text-4xl">منتجاتك</span>
                     </h2>
 
                     {/* بحث وتصفية */}
@@ -420,7 +341,7 @@ const CustomBoxPage = () => {
                       </select>
                     </div>
 
-                    {/* شبكة المنتجات */}
+                    {/* شبكة المنتجات من Strapi */}
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-h-[500px] overflow-y-auto p-2">
                       {filteredProducts.map((product) => (
                         <motion.div
@@ -540,7 +461,7 @@ const CustomBoxPage = () => {
                   اختاري <span className="font-bold text-[#f78b9b]">تغليف</span> بوكسك
                 </h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                   {packagingOptions.map((option) => (
                     <motion.div
                       key={option.id}
@@ -556,10 +477,10 @@ const CustomBoxPage = () => {
                       <h3 className="text-lg font-medium text-gray-800 mb-1 text-center">{option.name}</h3>
                       <p className="text-xs text-gray-400 text-center mb-2">{option.description}</p>
                       <div className="text-center">
-                        {option.price > 0 ? (
+                        {option.id === 'standard' ? (
                           <span className="text-sm font-bold text-[#f78b9b]">+${option.price}</span>
                         ) : (
-                          <span className="text-sm text-green-500">مجاناً</span>
+                          <span className="text-sm font-bold text-[#f78b9b]">{option.price}</span>
                         )}
                       </div>
                       {packaging === option.id && (
@@ -603,7 +524,7 @@ const CustomBoxPage = () => {
             >
               <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl p-8">
                 <h2 className="text-2xl font-light text-gray-800 mb-6 text-center">
-                  أضيفي <span className="font-bold text-[#f78b9b]">لمساتك</span> الخاصة
+                  أضيفي <span className="font-bold text-[#f78b9b] text-3xl">لمساتك</span> الخاصة
                 </h2>
 
                 {/* اسم البوكس */}
@@ -636,8 +557,8 @@ const CustomBoxPage = () => {
                             : 'border-gray-100 hover:border-[#f78b9b]/30'
                         }`}
                       >
-                        <div className="text-2xl mb-1">{opt.icon}</div>
-                        <p className="text-xs text-gray-600">{opt.name}</p>
+                        <div className="text-3xl mb-1">{opt.icon}</div>
+                        <p className="text-lg text-gray-600">{opt.name}</p>
                       </button>
                     ))}
                   </div>
@@ -782,14 +703,18 @@ const CustomBoxPage = () => {
                   <div className="mb-4 pt-3 border-t border-gray-100">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">التغليف: {packagingOptions.find(p => p.id === packaging)?.name}</span>
-                      <span className="text-sm text-[#f78b9b]">+${packagingPrice}</span>
+                      {packaging === 'standard' ? (
+                        <span className="text-lg text-[#f78b9b]">+${packagingPrice}</span>
+                      ) : (
+                        <span className="text-lg text-[#f78b9b]">{packagingOptions.find(p => p.id === packaging)?.price}</span>
+                      )}
                     </div>
                   </div>
 
                   {/* المناسبة والرسالة */}
                   {occasion && (
                     <div className="mb-4 pt-3 border-t border-gray-100">
-                      <span className="text-sm text-gray-600">المناسبة: {occasionOptions.find(o => o.id === occasion)?.name}</span>
+                      <span className="text-lg text-gray-600">المناسبة: {occasionOptions.find(o => o.id === occasion)?.name}</span>
                     </div>
                   )}
 
@@ -808,39 +733,33 @@ const CustomBoxPage = () => {
                   </div>
                 </div>
 
-                {/* أزرار الإجراءات - مع التحقق من تسجيل الدخول */}
+                {/* أزرار الإجراءات - تم حذف زر حفظ البوكس */}
                 <div className="space-y-3">
-                  <div className="flex gap-4">
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={saveBox}
-                      className="flex-1 py-3 border-2 border-[#f78b9b] text-[#f78b9b] rounded-xl font-medium hover:bg-[#f78b9b]/5 transition-all"
-                    >
-                      <FaSave className="inline ml-2" />
-                      حفظ البوكس
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={addToCartHandler}
-                      className={`flex-1 py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
-                        !isLoggedIn
-                          ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white hover:shadow-lg'
-                      }`}
-                      title={!isLoggedIn ? 'يجب تسجيل الدخول أولاً' : ''}
-                    >
-                      {!isLoggedIn ? (
-                        'سجل دخول أولاً'
-                      ) : (
-                        <>
-                          <FaShoppingCart className="inline ml-2" />
-                          أضف للسلة
-                        </>
-                      )}
-                    </motion.button>
-                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={addToCartHandler}
+                    disabled={customBoxLoading || !isLoggedIn}
+                    className={`w-full py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
+                      !isLoggedIn
+                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                        : customBoxLoading
+                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-[#f78b9b] to-[#FFDAB9] text-white hover:shadow-lg'
+                    }`}
+                    title={!isLoggedIn ? 'يجب تسجيل الدخول أولاً' : ''}
+                  >
+                    {!isLoggedIn ? (
+                      'سجل دخول أولاً'
+                    ) : customBoxLoading ? (
+                      'جاري الإنشاء...'
+                    ) : (
+                      <>
+                        <FaShoppingCart className="inline ml-2" />
+                        أضف للسلة
+                      </>
+                    )}
+                  </motion.button>
 
                   <motion.button
                     whileHover={{ scale: 1.02 }}

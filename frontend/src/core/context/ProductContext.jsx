@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { fetchProducts } from '../api/products';
+import { getProducts, getProduct } from '../api/products';
 
 const ProductContext = createContext();
 
@@ -12,6 +12,7 @@ export const useProducts = () => {
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     loadProducts();
@@ -19,60 +20,46 @@ export const ProductProvider = ({ children }) => {
 
   const loadProducts = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const data = await fetchProducts();
-      console.log('بيانات من Strapi:', data);
+      const result = await getProducts();
+      console.log('بيانات من Strapi:', result);
       
-      // تحويل البيانات بشكل آمن
-      const formattedProducts = data.map(item => {
-        // التأكد من وجود image بشكل آمن
-        let imageUrl = '';
-        if (item.image && item.image.url) {
-          imageUrl = `http://localhost:1337${item.image.url}`;
-        } else if (item.image && item.image.data && item.image.data.attributes) {
-          // لو الصورة في شكل تاني
-          imageUrl = `http://localhost:1337${item.image.data.attributes.url}`;
-        }
-
-        // التأكد من وجود category بشكل آمن
-        let categoryName = '';
-        if (item.category && item.category.name) {
-          categoryName = item.category.name;
-        } else if (item.category && item.category.data && item.category.data.attributes) {
-          categoryName = item.category.data.attributes.name;
-        }
-
-        return {
-          id: item.id,
-          name: item.name || '',
-          price: item.price || 0,
-          oldPrice: item.oldPrice || null,
-          description: item.description?.[0]?.children?.[0]?.text || '',
-          image: imageUrl,
-          category: categoryName,
-          brand: item.brand || 'LILIES',
-          rating: item.rating || 0,
-          reviews: item.reviews || 0,
-          inStock: item.inStock !== false,
-          quantity: item.quantity || 0,
-        };
-      });
-      
-      console.log('بعد التحويل:', formattedProducts);
-      setProducts(formattedProducts);
-    } catch (error) {
-      console.error('خطأ في تحميل المنتجات:', error);
+      if (result.success) {
+        setProducts(result.data);
+      } else {
+        setError(result.error || 'فشل تحميل المنتجات');
+      }
+    } catch (err) {
+      console.error('خطأ في تحميل المنتجات:', err);
+      setError('فشل تحميل المنتجات');
     } finally {
       setLoading(false);
     }
   };
 
-  const getProductById = (id) => {
-    return products.find(p => p.id === parseInt(id));
+  const getProductById = async (id) => {
+    // ابحث في الحالة المحلية أولاً
+    const localProduct = products.find(p => p.id === parseInt(id) || p.documentId === id);
+    if (localProduct) return localProduct;
+    
+    // إذا لم يوجد، ابحث من API
+    const result = await getProduct(id);
+    return result.success ? result.data : null;
+  };
+
+  const refreshProducts = () => {
+    loadProducts();
   };
 
   return (
-    <ProductContext.Provider value={{ products, loading, getProductById }}>
+    <ProductContext.Provider value={{ 
+      products, 
+      loading, 
+      error,
+      getProductById,
+      refreshProducts 
+    }}>
       {children}
     </ProductContext.Provider>
   );
